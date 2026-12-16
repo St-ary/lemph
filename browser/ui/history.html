@@ -1,0 +1,300 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<title>History</title>
+<style>
+{{SHARED_CSS}}
+html, body { height: 100%; overflow-y: auto; }
+body { background: var(--bg); color: var(--text); }
+.wrap {
+  max-width: 840px;
+  margin: 0 auto;
+  padding: 30px 28px 56px;
+}
+.page-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+.page-head h1 {
+  margin: 0 0 4px;
+  font-size: 26px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+.page-head p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+.head-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.btn {
+  height: 34px;
+  padding: 0 13px;
+  border: 1px solid var(--border-2);
+  border-radius: 6px;
+  background: var(--bg);
+  color: var(--text-2);
+  font-size: 12.5px;
+  font-weight: 500;
+}
+.btn:hover { background: var(--bg-soft); }
+.btn-danger { color: var(--danger); }
+.btn-danger:hover { background: var(--danger-soft); border-color: var(--danger); }
+.filter-row {
+  margin-bottom: 18px;
+}
+.filter-input {
+  width: 100%;
+  height: 40px;
+  padding: 0 14px;
+  border: 1px solid var(--border-2);
+  border-radius: 999px;
+  outline: none;
+  background: var(--input-bg);
+  color: var(--text);
+  font-size: 13px;
+}
+.filter-input:focus {
+  background: var(--input-focus);
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--accent-soft);
+}
+.day-group { margin-bottom: 18px; }
+.day-label {
+  margin: 0 0 6px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--border);
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+.entry {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 6px;
+  border-radius: 7px;
+  cursor: default;
+}
+.entry:hover { background: var(--hover); }
+.entry-fav {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--muted);
+}
+.entry-fav svg { width: 16px; height: 16px; }
+.entry-fav img { width: 16px; height: 16px; border-radius: 3px; display: block; object-fit: contain; }
+.entry-body { flex: 1; min-width: 0; }
+.entry-title {
+  color: var(--text);
+  font-size: 13.5px;
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.entry-url {
+  color: var(--muted);
+  font-size: 11.5px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.entry-time {
+  flex: none;
+  color: var(--faint);
+  font-size: 11.5px;
+  margin-left: 8px;
+}
+.entry-remove {
+  width: 30px;
+  height: 30px;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--muted);
+  opacity: 0;
+}
+.entry:hover .entry-remove { opacity: 1; }
+.entry-remove:hover { background: var(--chrome-2); color: var(--text); }
+.entry-remove svg { width: 12px; height: 12px; }
+.empty {
+  padding: 42px 12px;
+  border: 1px dashed var(--border-2);
+  border-radius: 10px;
+  color: var(--muted);
+  text-align: center;
+  font-size: 13px;
+}
+.empty strong {
+  display: block;
+  margin-bottom: 4px;
+  color: var(--text-2);
+  font-size: 14px;
+  font-weight: 600;
+}
+.status {
+  min-height: 18px;
+  margin: 0 0 8px;
+  color: var(--muted);
+  font-size: 12px;
+}
+@media (max-width: 600px) {
+  .wrap { padding: 20px 16px 40px; }
+  .page-head { flex-direction: column; align-items: flex-start; }
+}
+@media (max-width: 640px) {
+  .wrap { padding: 20px 16px 48px; }
+  .page-head { flex-direction: column; align-items: flex-start; gap: 12px; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="page-head">
+    <div>
+      <h1>History</h1>
+      <p id="historySubtitle">Pages you visit in Lemph Browser appear here.</p>
+    </div>
+    <div class="head-actions">
+      <button class="btn btn-danger" id="clearHistoryBtn" type="button">Clear history</button>
+    </div>
+  </div>
+  <div class="filter-row">
+    <label class="sr-only" for="filterInput">Search history</label>
+    <input class="filter-input" id="filterInput" type="text" placeholder="Search history" spellcheck="false" autocomplete="off">
+  </div>
+  <div class="status" id="historyStatus" role="status" aria-live="polite"></div>
+  <div id="historyList"></div>
+</div>
+<script>{{SHARED_JS}}</script>
+<script>
+(function () {
+  "use strict";
+  var icons = window.lemphIcons;
+  var esc = window.lemphEsc;
+  var ipc = window.lemphIpc;
+  var entries = [];
+  var listEl = document.getElementById("historyList");
+  var filterInput = document.getElementById("filterInput");
+  var subtitle = document.getElementById("historySubtitle");
+  var statusEl = document.getElementById("historyStatus");
+  var clearBtn = document.getElementById("clearHistoryBtn");
+
+  function dayKey(date) {
+    return date.getFullYear() + "-" + date.getMonth() + "-" + date.getDate();
+  }
+  function dayLabel(date) {
+    var now = new Date();
+    var today = dayKey(now);
+    var key = dayKey(date);
+    if (key === today) return "Today";
+    var yesterday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1);
+    if (key === dayKey(yesterday)) return "Yesterday";
+    var opts = { weekday: "long", month: "short", day: "numeric" };
+    if (date.getFullYear() !== now.getFullYear()) opts.year = "numeric";
+    return date.toLocaleDateString("en-US", opts);
+  }
+  function timeLabel(date) {
+    try {
+      return date.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
+    } catch (err) {
+      return "";
+    }
+  }
+
+  function render() {
+    var query = filterInput.value.trim().toLowerCase();
+    var visible = entries.filter(function (entry) {
+      if (!query) return true;
+      return (entry.title || "").toLowerCase().indexOf(query) >= 0 || (entry.url || "").toLowerCase().indexOf(query) >= 0;
+    });
+    subtitle.textContent = entries.length
+      ? entries.length + (entries.length === 1 ? " page" : " pages") + " in history"
+      : "Pages you visit in Lemph Browser appear here.";
+    clearBtn.disabled = !entries.length;
+    if (!visible.length) {
+      listEl.innerHTML = '<div class="empty"><strong>' + (entries.length ? "No matching history" : "No history yet") + "</strong>" +
+        (entries.length ? "Try a different search." : "Pages you visit will show up here.") + "</div>";
+      return;
+    }
+    var html = "";
+    var lastDay = "";
+    visible.forEach(function (entry) {
+      var date = new Date(Number(entry.visitedAt) * 1000);
+      if (isNaN(date.getTime())) date = new Date();
+      var key = dayKey(date);
+      if (key !== lastDay) {
+        if (lastDay) html += "</div>";
+        html += '<div class="day-group"><h2 class="day-label">' + esc(dayLabel(date)) + "</h2>";
+        lastDay = key;
+      }
+      var host = "";
+      var origin = "";
+      try {
+        host = new URL(entry.url).hostname.replace(/^www\./, "");
+        origin = new URL(entry.url).origin;
+      } catch (err) {
+        host = entry.url;
+      }
+      var fav = origin ? origin + "/favicon.ico" : "";
+      html += '<div class="entry" data-url="' + esc(entry.url) + '" data-time="' + esc(entry.visitedAt) + '" title="' + esc(entry.url) + '">' +
+        '<span class="entry-fav">' + (fav ? '<img src="' + esc(fav) + '" alt="" draggable="false">' : icons.globe) + "</span>" +
+        '<span class="entry-body"><div class="entry-title">' + esc(entry.title || host) + '</div><div class="entry-url">' + esc(entry.url) + "</div></span>" +
+        '<span class="entry-time">' + esc(timeLabel(date)) + "</span>" +
+        '<button class="entry-remove" type="button" title="Remove from history" aria-label="Remove from history" data-remove-url="' + esc(entry.url) + '" data-remove-time="' + esc(entry.visitedAt) + '">' + icons.close + "</button>" +
+        "</div>";
+    });
+    if (lastDay) html += "</div>";
+    listEl.innerHTML = html;
+  }
+
+  window.lemphSetHistory = function (next) {
+    entries = Array.isArray(next) ? next : [];
+    render();
+  };
+
+  filterInput.addEventListener("input", render);
+
+  listEl.addEventListener("click", function (event) {
+    var remove = event.target.closest("[data-remove-url]");
+    if (remove) {
+      event.stopPropagation();
+      ipc({ cmd: "remove_history", url: remove.dataset.removeUrl, visitedAt: Number(remove.dataset.removeTime) });
+      return;
+    }
+    var entry = event.target.closest(".entry");
+    if (entry) ipc({ cmd: "open_url", url: entry.dataset.url });
+  });
+
+  listEl.addEventListener("error", function (event) {
+    var img = event.target;
+    if (!img || img.tagName !== "IMG") return;
+    var holder = img.parentNode;
+    if (holder) holder.innerHTML = icons.globe;
+  }, true);
+
+  clearBtn.addEventListener("click", function () {
+    ipc({ cmd: "clear_history" });
+    statusEl.textContent = "History cleared.";
+    window.setTimeout(function () { if (statusEl.textContent === "History cleared.") statusEl.textContent = ""; }, 1800);
+  });
+
+  ipc({ cmd: "get_history" });
+})();
+</script>
+</body>
+</html>

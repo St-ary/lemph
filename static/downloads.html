@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Download Lemph Browser — Windows, Linux, Android</title>
+<meta name="description" content="Download Lemph Browser for Windows, Linux, or Android, with live download counts updated in real time.">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" href="/static/favicon.svg?v={{VERSION}}" type="image/svg+xml">
+<link rel="icon" type="image/png" sizes="32x32" href="/static/favicon-32.png?v={{VERSION}}">
+<link rel="icon" type="image/png" sizes="16x16" href="/static/favicon-16.png?v={{VERSION}}">
+<script src="/static/theme.js?v={{VERSION}}"></script>
+<link rel="stylesheet" href="/static/downloads.css?v={{VERSION}}">
+</head>
+<body>
+<header class="site-head">
+  <div class="wrap head-inner">
+    <a class="brand" href="/" aria-label="Lemph home">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 32 32" fill="none"><circle cx="13.5" cy="13.5" r="8.6" stroke="currentColor" stroke-width="3.2"/><path d="M10.9 9.4v8.4h5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="m20 20 7.2 7.2" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/></svg>
+      </span>
+      <span class="brand-word">Lemph</span>
+      <span class="brand-badge">Browser</span>
+    </a>
+    <nav class="top-nav" aria-label="Site">
+      <a href="/">Search</a>
+      <a href="/browser">Browser setup</a>
+      <a href="/downloads" aria-current="page">Downloads</a>
+      <a href="/extensions">Extensions</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <p class="eyebrow">Lemph Browser 1.4.1 · Stable release</p>
+    <h1>Download Lemph Browser</h1>
+    <p class="lede">Lemph Browser is a native browser built around Lemph Search — vertical tabs, All / Images / Videos results, bookmarks, downloads, extensions, dark mode, and a search-engine picker. Version 1.4.1 adds 27 everyday sites across world news, science, books, food, sports, entertainment, and automotive coverage (175 sources and 19,107 documents), keeps private browsing with encrypted private search and no bundled proxy lists, and includes related searches, “did you mean” spelling fixes, built-in SafeSearch, live weather cards, a calculator and unit conversions, the encrypted password vault, and in-app update checks. Windows and Linux setup files install into the standard system folder or one you choose; Android gets a direct APK.</p>
+    <ul class="hero-points">
+      <li>Version 1.4.1</li>
+      <li>Windows setup</li>
+      <li>Linux setup</li>
+      <li>Android APK</li>
+    </ul>
+    <p class="setup-note">Setup files install into <strong>C:\Program Files\Lemph Browser</strong> on Windows and <strong>/opt/lemph-browser</strong> on Linux by default — or into any folder you choose — then add launch shortcuts automatically. Settings, history, and browser data stay in your own user profile like other browsers.</p>
+  </section>
+
+  <section class="platforms" aria-label="Choose your platform">
+    <article class="platform-card" data-platform="windows">
+      <div class="platform-icon platform-icon-windows" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 5.4 10.4 4.3v7.1H3V5.4Zm8.7-1.2L21 2.5v8.9h-9.3V4.2ZM3 12.7h7.4v7.1L3 18.7v-6Zm8.7 0H21v8.8l-9.3-1.2v-7.6Z"/></svg>
+      </div>
+      <div class="platform-head">
+        <h2>Windows</h2>
+        <span class="platform-req">Windows 10 / 11 · 64-bit</span>
+      </div>
+      <p class="platform-desc">The setup installs the browser exe, WebView2 loader, README, and icon into Program Files (or a folder you choose) and creates Desktop and Start Menu shortcuts. Settings and browsing data stay in your user profile.</p>
+      <ul class="platform-facts">
+        <li><span>Setup file</span><code>lemph-browser-setup-windows.exe</code></li>
+        <li><span>Size</span><strong data-size="windows-setup">~250 KB</strong></li>
+      </ul>
+      <a class="download-btn" href="/downloads/setup/windows" data-setup="windows">
+        <span>Download Windows setup</span>
+        <span class="btn-meta">EXE</span>
+      </a>
+      <p class="alt-download">Prefer a portable ZIP? <a href="/downloads/windows">Download the ZIP instead</a>.</p>
+      <p class="platform-note">Default folder: <code>C:\Program Files\Lemph Browser</code>. Windows asks for administrator approval. Unsigned build: SmartScreen may ask you to choose <strong>More info → Run anyway</strong>.</p>
+    </article>
+
+    <article class="platform-card" data-platform="linux">
+      <div class="platform-icon platform-icon-linux" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M7 9l3 2.5L7 14M12.5 14H17"/></svg>
+      </div>
+      <div class="platform-head">
+        <h2>Linux</h2>
+        <span class="platform-req">Linux · x86_64</span>
+      </div>
+      <p class="platform-desc">The setup installs the native browser, README, and icon into /opt/lemph-browser (or a folder you choose), adds a <code>lemph-browser</code> command, and creates a desktop application menu shortcut. Settings stay in <code>~/.config/lemph-browser</code>.</p>
+      <ul class="platform-facts">
+        <li><span>Setup file</span><code>lemph-browser-setup-linux.sh</code></li>
+        <li><span>Size</span><strong data-size="linux-setup">~7 KB</strong></li>
+      </ul>
+      <a class="download-btn" href="/downloads/setup/linux" data-setup="linux">
+        <span>Download Linux setup</span>
+        <span class="btn-meta">SH</span>
+      </a>
+      <p class="alt-download">Prefer the direct binary? <a href="/downloads/linux">Download the binary instead</a>.</p>
+      <p class="platform-note">Run <code>chmod +x lemph-browser-setup-linux.sh</code>, then <code>./lemph-browser-setup-linux.sh</code>. Default folder: <code>/opt/lemph-browser</code> — asks for sudo if needed.</p>
+    </article>
+
+    <article class="platform-card" data-platform="android">
+      <div class="platform-icon platform-icon-android" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2.8" width="12" height="18.4" rx="2.4"/><path d="M10 18.6h4"/></svg>
+      </div>
+      <div class="platform-head">
+        <h2>Android</h2>
+        <span class="platform-req">Android 8.0+ · APK</span>
+      </div>
+      <p class="platform-desc">Direct APK — no setup needed. Native Android WebView app with a slide-out tab drawer, mobile toolbar, Images and Videos results, downloads, extensions, and dark mode.</p>
+      <ul class="platform-facts">
+        <li><span>File</span><code>lemph-browser-android-1.4.1.apk</code></li>
+        <li><span>Size</span><strong data-size="android">~1.8 MB</strong></li>
+      </ul>
+      <a class="download-btn" href="/downloads/android" data-download="android">
+        <span>Download for Android</span>
+        <span class="btn-meta">APK</span>
+      </a>
+      <p class="platform-note">Debug-key signed for sideloading: allow installing from your browser or files app when prompted.</p>
+    </article>
+  </section>
+
+  <section class="analytics" id="analytics" aria-labelledby="analyticsTitle">
+    <div class="analytics-head">
+      <div>
+        <h2 id="analyticsTitle">Live download analytics</h2>
+        <p>Anonymous aggregate download counts for Windows, Linux, and Android — refreshed automatically in real time.</p>
+      </div>
+      <span class="live-badge" id="liveBadge"><span class="live-dot" aria-hidden="true"></span>Live</span>
+    </div>
+
+    <div class="analytics-top">
+      <div class="total-card">
+        <span class="stat-label">Total downloads</span>
+        <strong class="stat-total" data-stat="total">0</strong>
+        <span class="stat-sub">all platforms</span>
+      </div>
+      <div class="platform-stats">
+        <div class="platform-stat" data-stat-row="windows">
+          <div class="platform-stat-head">
+            <span class="stat-name">Windows</span>
+            <span class="stat-count"><strong data-stat="windows">0</strong> <span data-share="windows">0%</span></span>
+          </div>
+          <div class="bar" aria-hidden="true"><span class="bar-fill bar-windows" data-bar="windows"></span></div>
+        </div>
+        <div class="platform-stat" data-stat-row="linux">
+          <div class="platform-stat-head">
+            <span class="stat-name">Linux</span>
+            <span class="stat-count"><strong data-stat="linux">0</strong> <span data-share="linux">0%</span></span>
+          </div>
+          <div class="bar" aria-hidden="true"><span class="bar-fill bar-linux" data-bar="linux"></span></div>
+        </div>
+        <div class="platform-stat" data-stat-row="android">
+          <div class="platform-stat-head">
+            <span class="stat-name">Android</span>
+            <span class="stat-count"><strong data-stat="android">0</strong> <span data-share="android">0%</span></span>
+          </div>
+          <div class="bar" aria-hidden="true"><span class="bar-fill bar-android" data-bar="android"></span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="chart-panel">
+      <div class="chart-head">
+        <h3>Last 7 days</h3>
+        <span class="last-download" id="lastDownload">No downloads yet</span>
+      </div>
+      <div class="chart" id="downloadChart" aria-label="Daily downloads over the last 7 days"></div>
+    </div>
+
+    <p class="analytics-foot" id="analyticsStatus" role="status" aria-live="polite">Connecting to live analytics…</p>
+  </section>
+</main>
+
+<footer class="site-foot">
+  <div class="wrap foot-inner">
+    <span>Lemph Browser 1.4.1 · Windows · Linux · Android</span>
+    <span class="foot-links">
+      <a href="/">Lemph Search</a>
+      <a href="/browser">Browser setup</a>
+      <a href="/extensions">Extensions</a>
+    </span>
+  </div>
+</footer>
+<script src="/static/downloads.js?v={{VERSION}}" defer></script>
+</body>
+</html>

@@ -1,0 +1,30 @@
+html.lemph-json-page {
+  background: #12151b !important;
+}
+html.lemph-json-page body {
+  margin: 0 !important;
+  padding: 20px 22px 64px !important;
+  background: #12151b !important;
+  color: #e6e9ef !important;
+}
+html.lemph-json-page pre#lemph-json-view {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font: 13px/1.6 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  color: #e6e9ef;
+}
+#lemph-json-copy {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  z-index: 2147483646;
+  padding: 7px 12px;
+  border: 1px solid #8ab4f8;
+  border-radius: 6px;
+  background: #1a73e8;
+  color: #ffffff;
+  font: 600 12px/1.2 Arial, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  cursor: pointer;
+}
+#lemph-json-copy:hover { background: #1765cc; }

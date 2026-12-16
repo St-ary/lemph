@@ -1,0 +1,3 @@
+Lemph Browser portable mode marker.
+Config is stored in ./config and WebView data in ./data next to the executable.
+Delete this file to use the standard per-user config and data folders instead.

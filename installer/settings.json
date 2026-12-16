@@ -1,0 +1,7 @@
+{
+  "theme": "system",
+  "searchUrl": "https://lemph.stary.lol/search?q={query}",
+  "newTabUrl": "",
+  "showSidebar": true,
+  "restoreSession": true
+}

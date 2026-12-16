@@ -1,0 +1,32 @@
+{
+  "id": "youtube-focus",
+  "name": "YouTube Focus",
+  "version": "1.0.0",
+  "author": "Lemph",
+  "category": "Video",
+  "description": "Hides YouTube Shorts shelves, promos, and optionally the sidebar and comments with a focus toggle.",
+  "matches": [
+    "*://*.youtube.com/*",
+    "*://*.youtu.be/*"
+  ],
+  "runAt": "document_end",
+  "permissions": [
+    "Read and change YouTube pages",
+    "Store a local on/off preference"
+  ],
+  "updatedAt": "2026-12-15",
+  "files": {
+    "content.css": "ytd-reel-shelf-renderer,\nytd-mini-guide-entry-renderer[aria-label=\"Shorts\"],\nytd-merch-shelf-renderer,\nytd-donation-shelf-renderer,\n#offer-module,\n#shorts-container,\nytm-reel-shelf-renderer {\n  display: none !important;\n}\nhtml.lemph-yt-focus #secondary,\nhtml.lemph-yt-focus ytd-comments,\nhtml.lemph-yt-focus #chat,\nhtml.lemph-yt-focus ytd-watch-metadata #description,\nhtml.lemph-yt-focus ytd-rich-grid-renderer,\nhtml.lemph-yt-focus ytd-browse[page-subtype=\"home\"] #contents {\n  display: none !important;\n}\n#lemph-yt-focus-toggle {\n  position: fixed;\n  right: 16px;\n  bottom: 16px;\n  z-index: 2147483645;\n  padding: 7px 11px;\n  border: 1px solid #d0d4d9;\n  border-radius: 999px;\n  background: #ffffff;\n  color: #202124;\n  font: 600 12px/1.2 Arial, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif;\n  box-shadow: 0 2px 8px rgba(32, 33, 36, 0.2);\n  cursor: pointer;\n}\n#lemph-yt-focus-toggle:hover { background: #f1f3f4; }\nhtml.lemph-yt-focus #lemph-yt-focus-toggle { background: #1a73e8; border-color: #1a73e8; color: #ffffff; }\n@media (prefers-color-scheme: dark) {\n  #lemph-yt-focus-toggle { background: #292a2d; border-color: #5f6368; color: #e8eaed; }\n  #lemph-yt-focus-toggle:hover { background: #3c4043; }\n  html.lemph-yt-focus #lemph-yt-focus-toggle { background: #8ab4f8; border-color: #8ab4f8; color: #202124; }\n}\n",
+    "content.js": "(function () {\n  if (document.getElementById(\"lemph-yt-focus-toggle\")) return;\n  function applyClass(on) {\n    document.documentElement.classList.toggle(\"lemph-yt-focus\", !!on);\n  }\n  function stored() {\n    try { return localStorage.getItem(\"lemph-yt-focus\") === \"1\"; } catch (err) { return false; }\n  }\n  function hideShorts() {\n    try {\n      document.querySelectorAll('ytd-guide-entry-renderer a[title=\"Shorts\"]').forEach(function (link) {\n        var row = link.closest(\"ytd-guide-entry-renderer\");\n        if (row) row.style.display = \"none\";\n      });\n      document.querySelectorAll(\"ytd-rich-shelf-renderer[is-shorts]\").forEach(function (shelf) {\n        var section = shelf.closest(\"ytd-rich-section-renderer\");\n        if (section) section.style.display = \"none\";\n        else shelf.style.display = \"none\";\n      });\n    } catch (err) {}\n  }\n  function addToggle() {\n    if (!document.body || document.getElementById(\"lemph-yt-focus-toggle\")) return;\n    applyClass(stored());\n    hideShorts();\n    try {\n      new MutationObserver(hideShorts).observe(document.body, { childList: true, subtree: true });\n    } catch (err) {}\n    var button = document.createElement(\"button\");\n    button.id = \"lemph-yt-focus-toggle\";\n    button.type = \"button\";\n    function label() {\n      button.textContent = document.documentElement.classList.contains(\"lemph-yt-focus\") ? \"Focus: on\" : \"Focus: off\";\n      button.title = \"YouTube Focus — hide or show distractions\";\n    }\n    button.addEventListener(\"click\", function (event) {\n      event.preventDefault();\n      var next = !document.documentElement.classList.contains(\"lemph-yt-focus\");\n      applyClass(next);\n      try { localStorage.setItem(\"lemph-yt-focus\", next ? \"1\" : \"0\"); } catch (err) {}\n      label();\n    });\n    label();\n    document.body.appendChild(button);\n  }\n  if (document.readyState === \"loading\") document.addEventListener(\"DOMContentLoaded\", addToggle, { once: true });\n  else addToggle();\n})();\n",
+    "manifest.json": "{\n  \"name\": \"YouTube Focus\",\n  \"version\": \"1.0.0\",\n  \"description\": \"Hides YouTube Shorts shelves, promos, and optionally the sidebar and comments with a focus toggle.\",\n  \"matches\": [\n    \"*://*.youtube.com/*\",\n    \"*://*.youtu.be/*\"\n  ],\n  \"js\": [\n    \"content.js\"\n  ],\n  \"css\": [\n    \"content.css\"\n  ],\n  \"runAt\": \"document_end\"\n}\n"
+  },
+  "checksum": "fc774e5dd09731058b5437a584cfb836c0ee9939061ebf650697cdb4ad49eabc",
+  "checks": [
+    "Fields and id",
+    "File paths and sizes",
+    "Package script scan",
+    "Manifest match",
+    "Checksum match"
+  ],
+  "size": 3634
+}

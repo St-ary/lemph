@@ -1,0 +1,16 @@
+{
+  "name": "YouTube Focus",
+  "version": "1.0.0",
+  "description": "Hides YouTube Shorts shelves, promos, and optionally the sidebar and comments with a focus toggle.",
+  "matches": [
+    "*://*.youtube.com/*",
+    "*://*.youtu.be/*"
+  ],
+  "js": [
+    "content.js"
+  ],
+  "css": [
+    "content.css"
+  ],
+  "runAt": "document_end"
+}

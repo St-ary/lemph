@@ -1,0 +1,25 @@
+{
+  "name": "Reading Comfort",
+  "version": "1.0.0",
+  "description": "Improves article readability with comfortable line length, spacing, and responsive images.",
+  "matches": [
+    "*://*.wikipedia.org/*",
+    "*://*.theguardian.com/*",
+    "*://*.npr.org/*",
+    "*://*.bbc.com/*",
+    "*://*.bbc.co.uk/*",
+    "*://*.nytimes.com/*",
+    "*://*.nbcnews.com/*",
+    "*://*.cbsnews.com/*",
+    "*://*.techcrunch.com/*",
+    "*://*.wired.com/*",
+    "*://*.space.com/*",
+    "*://*.medium.com/*",
+    "*://*.pcgamer.com/*",
+    "*://*.theverge.com/*"
+  ],
+  "css": [
+    "content.css"
+  ],
+  "runAt": "document_end"
+}

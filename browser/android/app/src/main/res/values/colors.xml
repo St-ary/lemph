@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="lemph_bg">#ffffff</color>
+    <color name="lemph_text">#202124</color>
+    <color name="lemph_accent">#1a73e8</color>
+</resources>

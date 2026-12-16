@@ -1,0 +1,31 @@
+{
+  "id": "json-formatter",
+  "name": "JSON Formatter",
+  "version": "1.0.0",
+  "author": "Lemph",
+  "category": "Developer",
+  "description": "Pretty-prints raw JSON pages and adds a one-click copy button.",
+  "matches": [
+    "<all_urls>"
+  ],
+  "runAt": "document_end",
+  "permissions": [
+    "Read and reformat JSON pages on all sites",
+    "Write to the clipboard when you click Copy"
+  ],
+  "updatedAt": "2026-12-15",
+  "files": {
+    "content.css": "html.lemph-json-page {\n  background: #12151b !important;\n}\nhtml.lemph-json-page body {\n  margin: 0 !important;\n  padding: 20px 22px 64px !important;\n  background: #12151b !important;\n  color: #e6e9ef !important;\n}\nhtml.lemph-json-page pre#lemph-json-view {\n  margin: 0;\n  white-space: pre-wrap;\n  overflow-wrap: anywhere;\n  font: 13px/1.6 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;\n  color: #e6e9ef;\n}\n#lemph-json-copy {\n  position: fixed;\n  right: 16px;\n  bottom: 16px;\n  z-index: 2147483646;\n  padding: 7px 12px;\n  border: 1px solid #8ab4f8;\n  border-radius: 6px;\n  background: #1a73e8;\n  color: #ffffff;\n  font: 600 12px/1.2 Arial, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif;\n  cursor: pointer;\n}\n#lemph-json-copy:hover { background: #1765cc; }\n",
+    "content.js": "(function () {\n  if (document.getElementById(\"lemph-json-copy\")) return;\n  function looksJson(text) {\n    var trimmed = String(text || \"\").trim();\n    if (!trimmed || (trimmed[0] !== \"{\" && trimmed[0] !== \"[\")) return null;\n    try { return JSON.parse(trimmed); } catch (err) { return null; }\n  }\n  function run() {\n    var pres = document.querySelectorAll(\"body > pre\");\n    if (pres.length !== 1) return;\n    var pre = pres[0];\n    var parsed = looksJson(pre.textContent);\n    if (!parsed) return;\n    var pretty = JSON.stringify(parsed, null, 2);\n    document.documentElement.classList.add(\"lemph-json-page\");\n    var view = document.createElement(\"pre\");\n    view.id = \"lemph-json-view\";\n    view.textContent = pretty;\n    document.body.textContent = \"\";\n    document.body.appendChild(view);\n    var button = document.createElement(\"button\");\n    button.id = \"lemph-json-copy\";\n    button.type = \"button\";\n    button.textContent = \"Copy JSON\";\n    button.addEventListener(\"click\", function () {\n      function done(label) {\n        button.textContent = label;\n        window.setTimeout(function () { button.textContent = \"Copy JSON\"; }, 1400);\n      }\n      try {\n        if (navigator.clipboard && navigator.clipboard.writeText) {\n          navigator.clipboard.writeText(pretty).then(function () { done(\"Copied\"); }, function () { done(\"Copy failed\"); });\n        } else {\n          done(\"Copy unavailable\");\n        }\n      } catch (err) {\n        done(\"Copy unavailable\");\n      }\n    });\n    document.body.appendChild(button);\n  }\n  if (document.readyState === \"loading\") document.addEventListener(\"DOMContentLoaded\", run, { once: true });\n  else run();\n})();\n",
+    "manifest.json": "{\n  \"name\": \"JSON Formatter\",\n  \"version\": \"1.0.0\",\n  \"description\": \"Pretty-prints raw JSON pages and adds a one-click copy button.\",\n  \"matches\": [\n    \"<all_urls>\"\n  ],\n  \"js\": [\n    \"content.js\"\n  ],\n  \"css\": [\n    \"content.css\"\n  ],\n  \"runAt\": \"document_end\"\n}\n"
+  },
+  "checksum": "3c96c50384e80e15c8ab0ad7068cd150a0fcba2afe5747576c7efd3b9dd8c6f8",
+  "checks": [
+    "Fields and id",
+    "File paths and sizes",
+    "Package script scan",
+    "Manifest match",
+    "Checksum match"
+  ],
+  "size": 2712
+}

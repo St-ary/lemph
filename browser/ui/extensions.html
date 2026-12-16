@@ -1,0 +1,308 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<title>Extensions</title>
+<style>
+{{SHARED_CSS}}
+html, body { height: 100%; overflow-y: auto; }
+body { background: var(--bg); color: var(--text); }
+.wrap { max-width: 860px; margin: 0 auto; padding: 30px 28px 56px; }
+.page-head { margin-bottom: 12px; }
+.page-head h1 { margin: 0 0 4px; font-size: 26px; font-weight: 500; letter-spacing: -0.01em; }
+.page-head p { margin: 0; color: var(--muted); font-size: 13px; }
+.head-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 0 0 14px; }
+.btn {
+  height: 34px; padding: 0 13px; border: 1px solid var(--border-2); border-radius: 6px;
+  background: var(--bg); color: var(--text-2); font-size: 12.5px; font-weight: 500;
+}
+.btn:hover { background: var(--bg-soft); }
+.btn-primary { background: var(--accent); border-color: var(--accent); color: #ffffff; }
+html[data-theme="dark"] .btn-primary { color: #202124; }
+.btn-primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+.status { min-height: 18px; margin: 0 0 12px; color: var(--muted); font-size: 12px; }
+.status:empty { display: none; }
+.status.ok { color: var(--success); }
+.card {
+  display: flex; align-items: flex-start; gap: 14px; padding: 16px 8px 16px 10px;
+  border-bottom: 1px solid var(--border);
+}
+.card:hover { background: var(--hover); border-radius: 8px; }
+.ext-icon {
+  width: 34px; height: 34px; flex: none; display: flex; align-items: center; justify-content: center;
+  border: 1px solid var(--border); border-radius: 8px; background: var(--bg-soft); color: var(--accent);
+}
+.ext-icon svg { width: 18px; height: 18px; }
+.ext-body { flex: 1; min-width: 0; }
+.ext-name { color: var(--text); font-size: 14px; font-weight: 600; }
+.ext-version { margin-left: 6px; color: var(--muted); font-size: 11.5px; font-weight: 400; }
+.ext-desc { margin: 4px 0 6px; color: var(--text-2); font-size: 12.5px; line-height: 1.5; }
+.ext-meta { color: var(--faint); font-size: 11px; line-height: 1.5; overflow-wrap: anywhere; }
+.ext-meta code { font-family: var(--mono); font-size: 10.5px; }
+.toggle { position: relative; width: 34px; height: 20px; flex: none; margin-top: 6px; }
+.toggle input { position: absolute; opacity: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; z-index: 2; }
+.toggle span {
+  position: absolute; top: 0; right: 0; bottom: 0; left: 0; border-radius: 999px; background: var(--border-2); transition: background 0.12s;
+}
+.toggle span::after {
+  content: ""; position: absolute; width: 14px; height: 14px; left: 3px; top: 3px; border-radius: 50%;
+  background: #ffffff; box-shadow: 0 1px 2px rgba(0,0,0,0.25); transition: transform 0.12s;
+}
+.toggle input:checked + span { background: var(--accent); }
+.toggle input:checked + span::after { transform: translateX(14px); }
+.toggle input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }
+.empty {
+  padding: 38px 12px; border: 1px dashed var(--border-2); border-radius: 10px;
+  color: var(--muted); text-align: center; font-size: 13px;
+}
+.empty strong { display: block; margin-bottom: 4px; color: var(--text-2); font-size: 14px; font-weight: 600; }
+.empty .btn { margin-top: 14px; }
+.note-box {
+  margin-top: 22px; padding: 16px; border: 1px solid var(--border); border-radius: 10px;
+  background: var(--surface); color: var(--text-2); font-size: 12.5px; line-height: 1.6;
+}
+.note-box h2 { margin: 0 0 6px; font-size: 13.5px; font-weight: 600; color: var(--text); }
+.note-box code, .note-box pre {
+  font-family: var(--mono); font-size: 11px; color: var(--text-2);
+}
+.note-box pre {
+  margin: 8px 0 0; padding: 10px 12px; overflow-x: auto; border: 1px solid var(--border);
+  border-radius: 6px; background: var(--bg-soft); line-height: 1.5;
+}
+.folder-line { margin: 12px 0 0; color: var(--faint); font-size: 11px; overflow-wrap: anywhere; }
+.folder-line:empty { display: none; }
+.store-box {
+  margin-top: 22px; padding: 18px 16px 10px; border: 1px solid var(--border); border-radius: 10px;
+  background: var(--surface);
+}
+.store-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 4px; }
+.store-head h2 { margin: 0 0 4px; font-size: 15px; font-weight: 600; color: var(--text); }
+.store-head p { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.5; }
+.store-list { margin-top: 4px; }
+.store-card {
+  display: flex; align-items: flex-start; gap: 12px; padding: 14px 4px;
+  border-bottom: 1px solid var(--border);
+}
+.store-card:last-child { border-bottom: 0; }
+.store-info { flex: 1; min-width: 0; }
+.store-title { color: var(--text); font-size: 13.5px; font-weight: 600; }
+.store-badge {
+  display: inline-block; margin-left: 6px; padding: 1px 7px; border-radius: 999px;
+  background: var(--success-soft, var(--bg-soft)); color: var(--success); font-size: 10px; font-weight: 700; vertical-align: 1px;
+}
+.store-desc { margin: 4px 0 4px; color: var(--text-2); font-size: 12.5px; line-height: 1.5; }
+.store-meta { color: var(--faint); font-size: 11px; line-height: 1.5; overflow-wrap: anywhere; }
+.store-card .btn { flex: none; margin-top: 2px; }
+.store-card .btn[disabled] { opacity: 0.55; cursor: default; }
+@media (max-width: 640px) {
+  .wrap { padding: 20px 16px 48px; }
+  .head-actions { gap: 10px; }
+  .head-actions .btn { flex: 1 1 auto; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="page-head">
+    <h1>Extensions</h1>
+    <p id="extensionsSubtitle">Lightweight extensions inject matching scripts and styles into pages.</p>
+  </div>
+  <div class="head-actions">
+    <button class="btn btn-primary" id="installExampleBtn" type="button">Install example extension</button>
+    <button class="btn" id="reloadExtensionsBtn" type="button">Reload extensions</button>
+    <button class="btn" id="openFolderBtn" type="button">Open extensions folder</button>
+    <button class="btn" id="reloadPagesBtn" type="button">Reload open pages</button>
+  </div>
+  <div class="status" id="extensionsStatus" role="status" aria-live="polite"></div>
+  <div id="extensionsList"></div>
+  <p class="folder-line" id="extensionsFolder"></p>
+  <div class="store-box">
+    <div class="store-head">
+      <div>
+        <h2>Extension store</h2>
+        <p>Checked add-ons from Lemph, installed into your local extensions folder. Reload open pages after installing.</p>
+      </div>
+      <button class="btn btn-small" id="refreshStoreBtn" type="button">Refresh store</button>
+    </div>
+    <div class="status" id="storeStatus" role="status" aria-live="polite"></div>
+    <div class="store-list" id="storeList"></div>
+  </div>
+  <div class="note-box">
+    <h2>How extensions work in Lemph Browser</h2>
+    Each folder inside the extensions directory with a <code>manifest.json</code> is loaded automatically. Manifest v1 supports content scripts and styles:
+    <pre>{
+  "name": "My extension",
+  "version": "1.0.0",
+  "description": "What it does",
+  "matches": ["&lt;all_urls&gt;"],
+  "js": ["content.js"],
+  "css": ["content.css"],
+  "runAt": "document_end"
+}</pre>
+    <code>matches</code> accepts <code>&lt;all_urls&gt;</code> and patterns like <code>*://*.example.com/*</code>. Changes apply when a page loads; use <b>Reload open pages</b> after enabling or disabling an extension.
+  </div>
+</div>
+<script>{{SHARED_JS}}</script>
+<script>
+(function () {
+  "use strict";
+  var icons = window.lemphIcons;
+  var esc = window.lemphEsc;
+  var ipc = window.lemphIpc;
+  var extensions = [];
+  var listEl = document.getElementById("extensionsList");
+  var subtitle = document.getElementById("extensionsSubtitle");
+  var statusEl = document.getElementById("extensionsStatus");
+  var folderEl = document.getElementById("extensionsFolder");
+  var storeListEl = document.getElementById("storeList");
+  var storeStatusEl = document.getElementById("storeStatus");
+  var storeItems = [];
+  var STORE_API = "https://lemph.stary.lol/api/extensions";
+
+  function setStatus(message, kind) {
+    statusEl.textContent = message || "";
+    statusEl.className = "status" + (kind ? " " + kind : "");
+  }
+
+  function render() {
+    var enabled = extensions.filter(function (ext) { return ext.enabled; }).length;
+    subtitle.textContent = extensions.length
+      ? extensions.length + (extensions.length === 1 ? " extension" : " extensions") + " installed · " + enabled + " enabled"
+      : "Lightweight extensions inject matching scripts and styles into pages.";
+    if (!extensions.length) {
+      listEl.innerHTML = '<div class="empty"><strong>No extensions installed</strong>Click <b>Install example extension</b> to try one, or add a folder with a manifest.json to the extensions directory.</div>';
+      return;
+    }
+    listEl.innerHTML = extensions.map(function (ext) {
+      var files = [];
+      if (ext.jsFiles && ext.jsFiles.length) files.push("js: " + ext.jsFiles.join(", "));
+      if (ext.cssFiles && ext.cssFiles.length) files.push("css: " + ext.cssFiles.join(", "));
+      var matches = (ext.matches || []).join(", ");
+      return '<div class="card">' +
+        '<span class="ext-icon">' + icons.puzzle + "</span>" +
+        '<span class="ext-body">' +
+        '<div class="ext-name">' + esc(ext.name) + ' <span class="ext-version">v' + esc(ext.version || "0.0") + "</span></div>" +
+        '<div class="ext-desc">' + esc(ext.description || "No description.") + "</div>" +
+        '<div class="ext-meta">matches: <code>' + esc(matches) + "</code>" + (files.length ? " · " + esc(files.join(" · ")) : "") + " · " + esc(ext.runAt || "document_end") + "</div>" +
+        "</span>" +
+        '<label class="toggle" title="Enable or disable extension">' +
+        '<input type="checkbox" data-toggle-id="' + esc(ext.id) + '"' + (ext.enabled ? " checked" : "") + ' aria-label="Enable ' + esc(ext.name) + '">' +
+        "<span></span></label></div>";
+    }).join("");
+  }
+
+  function setStoreStatus(message, kind) {
+    if (!storeStatusEl) return;
+    storeStatusEl.textContent = message || "";
+    storeStatusEl.className = "status" + (kind ? " " + kind : "");
+  }
+
+  function renderStore() {
+    if (!storeListEl) return;
+    if (!storeItems.length) {
+      storeListEl.innerHTML = '<div class="empty"><strong>No store extensions loaded</strong>Click Refresh store to try again.</div>';
+      return;
+    }
+    var installedIds = {};
+    extensions.forEach(function (ext) { installedIds[ext.id] = true; });
+    storeListEl.innerHTML = storeItems.map(function (item) {
+      var installed = !!installedIds[item.id];
+      var perms = (item.permissions || []).join(" · ");
+      return '<div class="store-card">' +
+        '<span class="ext-icon">' + icons.puzzle + "</span>" +
+        '<span class="store-info">' +
+        '<div class="store-title">' + esc(item.name) + ' <span class="ext-version">v' + esc(item.version || "0.0") + "</span>" +
+        (item.checked ? '<span class="store-badge">Checked</span>' : "") + "</div>" +
+        '<div class="store-desc">' + esc(item.description || "") + "</div>" +
+        '<div class="store-meta">' + esc(item.author || "Lemph") + " · " + esc(item.category || "Extension") +
+        (perms ? " · " + esc(perms) : "") + "</div>" +
+        "</span>" +
+        '<button class="btn' + (installed ? "" : " btn-primary") + '" type="button" data-store-install="' + esc(item.id) + '"' + (installed ? " disabled" : "") + ">" + (installed ? "Installed" : "Install") + "</button>" +
+        "</div>";
+    }).join("");
+  }
+
+  function loadStore() {
+    setStoreStatus("Loading extension store…", "");
+    fetch(STORE_API, { headers: { Accept: "application/json" }, cache: "no-store" })
+      .then(function (res) {
+        if (!res.ok) throw new Error("Store request failed (" + res.status + ")");
+        return res.json();
+      })
+      .then(function (data) {
+        storeItems = Array.isArray(data.extensions) ? data.extensions : [];
+        setStoreStatus(storeItems.length + " checked extension" + (storeItems.length === 1 ? "" : "s") + " available.", "");
+        renderStore();
+      })
+      .catch(function (err) {
+        storeItems = [];
+        setStoreStatus("Could not load the extension store. Check your connection and refresh.", "err");
+        renderStore();
+      });
+  }
+
+  window.lemphSetExtensions = function (next, folder, notice) {
+    extensions = Array.isArray(next) ? next : [];
+    if (folder) folderEl.textContent = "Extensions folder: " + folder;
+    render();
+    renderStore();
+    if (notice) {
+      setStatus(notice, "ok");
+      if (/^Could not install/.test(notice)) setStoreStatus(notice, "err");
+      else if (notice.indexOf("store") !== -1) setStoreStatus("Installed. Reload open pages to apply.", "ok");
+    }
+  };
+
+  listEl.addEventListener("change", function (event) {
+    var toggle = event.target.closest("[data-toggle-id]");
+    if (!toggle) return;
+    ipc({ cmd: "toggle_extension", id: toggle.dataset.toggleId, enabled: toggle.checked });
+  });
+
+  document.getElementById("installExampleBtn").addEventListener("click", function () {
+    setStatus("Installing example extension…", "");
+    ipc({ cmd: "install_example_extension" });
+  });
+  document.getElementById("reloadExtensionsBtn").addEventListener("click", function () {
+    ipc({ cmd: "reload_extensions" });
+  });
+  document.getElementById("openFolderBtn").addEventListener("click", function () {
+    ipc({ cmd: "open_extensions_folder" });
+  });
+  document.getElementById("reloadPagesBtn").addEventListener("click", function () {
+    ipc({ cmd: "reload_pages" });
+    setStatus("Reloading open pages…", "");
+  });
+
+  if (storeListEl) {
+    storeListEl.addEventListener("click", function (event) {
+      var button = event.target.closest("[data-store-install]");
+      if (!button || button.disabled) return;
+      var id = button.dataset.storeInstall;
+      button.disabled = true;
+      button.textContent = "Installing…";
+      setStoreStatus("Downloading extension…", "");
+      fetch(STORE_API + "/" + encodeURIComponent(id), { headers: { Accept: "application/json" }, cache: "no-store" })
+        .then(function (res) {
+          if (!res.ok) throw new Error("Download failed (" + res.status + ")");
+          return res.json();
+        })
+        .then(function (bundle) {
+          ipc({ cmd: "install_store_extension", bundle: bundle });
+          setStoreStatus("Checking and installing extension…", "");
+        })
+        .catch(function () {
+          setStoreStatus("Could not download that extension. Try again.", "err");
+          renderStore();
+        });
+    });
+  }
+  var refreshStoreBtn = document.getElementById("refreshStoreBtn");
+  if (refreshStoreBtn) refreshStoreBtn.addEventListener("click", loadStore);
+
+  ipc({ cmd: "get_extensions" });
+  loadStore();
+})();
+</script>
+</body>
+</html>

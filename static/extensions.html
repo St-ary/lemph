@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Lemph Browser extensions</title>
+<meta name="description" content="Checked extensions for Lemph Browser — ad-free utilities and reading tools maintained by Lemph.">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" href="/static/favicon.svg?v={{VERSION}}" type="image/svg+xml">
+<link rel="icon" type="image/png" sizes="32x32" href="/static/favicon-32.png?v={{VERSION}}">
+<link rel="icon" type="image/png" sizes="16x16" href="/static/favicon-16.png?v={{VERSION}}">
+<script src="/static/theme.js?v={{VERSION}}"></script>
+<link rel="stylesheet" href="/static/extensions.css?v={{VERSION}}">
+</head>
+<body>
+<header class="site-head">
+  <div class="wrap head-inner">
+    <a class="brand" href="/" aria-label="Lemph home">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 32 32" fill="none"><circle cx="13.5" cy="13.5" r="8.6" stroke="currentColor" stroke-width="3.2"/><path d="M10.9 9.4v8.4h5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="m20 20 7.2 7.2" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/></svg>
+      </span>
+      <span class="brand-word">Lemph</span>
+      <span class="brand-badge">Extensions</span>
+    </a>
+    <nav class="top-nav" aria-label="Site">
+      <a href="/">Search</a>
+      <a href="/browser">Browser setup</a>
+      <a href="/downloads">Downloads</a>
+      <a href="/extensions" aria-current="page">Extensions</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <p class="eyebrow">Lemph Browser 1.4.1 · Extension store</p>
+    <h1>Extensions</h1>
+    <p class="lede">Small add-ons for Lemph Browser. Every bundle in the store is checked for fields, file paths, size limits, script safety, and checksum before it is listed.</p>
+    <ul class="hero-points">
+      <li id="storeCount">Checking the store…</li>
+      <li>Package checks</li>
+      <li>Free downloads</li>
+    </ul>
+    <p class="install-note">Install from inside Lemph Browser on the <strong>Extensions</strong> page — open the store section and click <strong>Install</strong>. You can also download a bundle here and load it from your local extensions folder. <a href="/browser#extensions">How extensions work</a>.</p>
+  </section>
+
+  <section aria-labelledby="storeTitle">
+    <div class="store-head">
+      <h2 id="storeTitle">Available extensions</h2>
+      <p id="storeUpdated"></p>
+    </div>
+    <div class="store-status" id="storeStatus" role="status" aria-live="polite">Loading extensions…</div>
+    <div class="store-grid" id="storeList"></div>
+  </section>
+</main>
+
+<footer class="site-foot">
+  <div class="wrap foot-inner">
+    <span>Lemph Browser 1.4.1 · Extension store</span>
+    <span class="foot-links">
+      <a href="/">Lemph Search</a>
+      <a href="/browser">Browser setup</a>
+      <a href="/downloads">Downloads</a>
+    </span>
+  </div>
+</footer>
+<script src="/static/extensions.js?v={{VERSION}}" defer></script>
+</body>
+</html>

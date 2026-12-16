@@ -1,0 +1,128 @@
+{
+  "version": 1,
+  "updatedAt": "2026-12-15",
+  "count": 4,
+  "extensions": [
+    {
+      "id": "json-formatter",
+      "name": "JSON Formatter",
+      "version": "1.0.0",
+      "author": "Lemph",
+      "category": "Developer",
+      "description": "Pretty-prints raw JSON pages and adds a one-click copy button.",
+      "matches": [
+        "<all_urls>"
+      ],
+      "permissions": [
+        "Read and reformat JSON pages on all sites",
+        "Write to the clipboard when you click Copy"
+      ],
+      "updatedAt": "2026-12-15",
+      "size": 2712,
+      "checksum": "3c96c50384e80e15c8ab0ad7068cd150a0fcba2afe5747576c7efd3b9dd8c6f8",
+      "checked": true,
+      "checks": [
+        "Fields and id",
+        "File paths and sizes",
+        "Package script scan",
+        "Manifest match",
+        "Checksum match"
+      ],
+      "warnings": []
+    },
+    {
+      "id": "lemph-page-tools",
+      "name": "Lemph Page Tools",
+      "version": "1.1.0",
+      "author": "Lemph",
+      "category": "Tools",
+      "description": "Adds a small Copy page title button to matching pages.",
+      "matches": [
+        "<all_urls>"
+      ],
+      "permissions": [
+        "Read page titles on all sites",
+        "Write to the clipboard when you click the button"
+      ],
+      "updatedAt": "2026-12-15",
+      "size": 2164,
+      "checksum": "69f2484b82f7d0a123a3cd9d12fd99067a084380f4e57b8eea4ca5249f547579",
+      "checked": true,
+      "checks": [
+        "Fields and id",
+        "File paths and sizes",
+        "Package script scan",
+        "Manifest match",
+        "Checksum match"
+      ],
+      "warnings": []
+    },
+    {
+      "id": "reading-comfort",
+      "name": "Reading Comfort",
+      "version": "1.0.0",
+      "author": "Lemph",
+      "category": "Reading",
+      "description": "Improves article readability with comfortable line length, spacing, and responsive images.",
+      "matches": [
+        "*://*.wikipedia.org/*",
+        "*://*.theguardian.com/*",
+        "*://*.npr.org/*",
+        "*://*.bbc.com/*",
+        "*://*.bbc.co.uk/*",
+        "*://*.nytimes.com/*",
+        "*://*.nbcnews.com/*",
+        "*://*.cbsnews.com/*",
+        "*://*.techcrunch.com/*",
+        "*://*.wired.com/*",
+        "*://*.space.com/*",
+        "*://*.medium.com/*",
+        "*://*.pcgamer.com/*",
+        "*://*.theverge.com/*"
+      ],
+      "permissions": [
+        "Change article styles on supported news and reference sites"
+      ],
+      "updatedAt": "2026-12-15",
+      "size": 1108,
+      "checksum": "8c5832144013a43fcd725af787ebab0e4f33fe9532ed708017056fed361ec0b4",
+      "checked": true,
+      "checks": [
+        "Fields and id",
+        "File paths and sizes",
+        "Package script scan",
+        "Manifest match",
+        "Checksum match"
+      ],
+      "warnings": []
+    },
+    {
+      "id": "youtube-focus",
+      "name": "YouTube Focus",
+      "version": "1.0.0",
+      "author": "Lemph",
+      "category": "Video",
+      "description": "Hides YouTube Shorts shelves, promos, and optionally the sidebar and comments with a focus toggle.",
+      "matches": [
+        "*://*.youtube.com/*",
+        "*://*.youtu.be/*"
+      ],
+      "permissions": [
+        "Read and change YouTube pages",
+        "Store a local on/off preference"
+      ],
+      "updatedAt": "2026-12-15",
+      "size": 3634,
+      "checksum": "fc774e5dd09731058b5437a584cfb836c0ee9939061ebf650697cdb4ad49eabc",
+      "checked": true,
+      "checks": [
+        "Fields and id",
+        "File paths and sizes",
+        "Package script scan",
+        "Manifest match",
+        "Checksum match"
+      ],
+      "warnings": []
+    }
+  ]
+}

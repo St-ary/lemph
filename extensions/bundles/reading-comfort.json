@@ -1,0 +1,42 @@
+{
+  "id": "reading-comfort",
+  "name": "Reading Comfort",
+  "version": "1.0.0",
+  "author": "Lemph",
+  "category": "Reading",
+  "description": "Improves article readability with comfortable line length, spacing, and responsive images.",
+  "matches": [
+    "*://*.wikipedia.org/*",
+    "*://*.theguardian.com/*",
+    "*://*.npr.org/*",
+    "*://*.bbc.com/*",
+    "*://*.bbc.co.uk/*",
+    "*://*.nytimes.com/*",
+    "*://*.nbcnews.com/*",
+    "*://*.cbsnews.com/*",
+    "*://*.techcrunch.com/*",
+    "*://*.wired.com/*",
+    "*://*.space.com/*",
+    "*://*.medium.com/*",
+    "*://*.pcgamer.com/*",
+    "*://*.theverge.com/*"
+  ],
+  "runAt": "document_end",
+  "permissions": [
+    "Change article styles on supported news and reference sites"
+  ],
+  "updatedAt": "2026-12-15",
+  "files": {
+    "content.css": "article p,\nmain p,\n.article-body p,\n.entry-content p,\n#mw-content-text p {\n  max-width: 72ch;\n  line-height: 1.78;\n  font-size: 1.08em;\n  letter-spacing: 0.005em;\n}\narticle h2,\narticle h3,\nmain h2,\nmain h3 {\n  line-height: 1.25;\n  margin-top: 1.6em;\n}\narticle img,\nmain img,\n#mw-content-text img {\n  max-width: 100%;\n  height: auto;\n  border-radius: 4px;\n}\narticle blockquote,\nmain blockquote {\n  margin: 1.2em 0;\n  padding: 0.2em 1em;\n  border-left: 3px solid #1a73e8;\n  color: inherit;\n}\n",
+    "manifest.json": "{\n  \"name\": \"Reading Comfort\",\n  \"version\": \"1.0.0\",\n  \"description\": \"Improves article readability with comfortable line length, spacing, and responsive images.\",\n  \"matches\": [\n    \"*://*.wikipedia.org/*\",\n    \"*://*.theguardian.com/*\",\n    \"*://*.npr.org/*\",\n    \"*://*.bbc.com/*\",\n    \"*://*.bbc.co.uk/*\",\n    \"*://*.nytimes.com/*\",\n    \"*://*.nbcnews.com/*\",\n    \"*://*.cbsnews.com/*\",\n    \"*://*.techcrunch.com/*\",\n    \"*://*.wired.com/*\",\n    \"*://*.space.com/*\",\n    \"*://*.medium.com/*\",\n    \"*://*.pcgamer.com/*\",\n    \"*://*.theverge.com/*\"\n  ],\n  \"css\": [\n    \"content.css\"\n  ],\n  \"runAt\": \"document_end\"\n}\n"
+  },
+  "checksum": "8c5832144013a43fcd725af787ebab0e4f33fe9532ed708017056fed361ec0b4",
+  "checks": [
+    "Fields and id",
+    "File paths and sizes",
+    "Package script scan",
+    "Manifest match",
+    "Checksum match"
+  ],
+  "size": 1108
+}

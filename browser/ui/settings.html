@@ -1,0 +1,608 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<title>Settings</title>
+<style>
+{{SHARED_CSS}}
+html, body { height: 100%; overflow-y: auto; }
+body { background: var(--bg); color: var(--text); }
+.wrap {
+  max-width: 800px;
+  margin: 0 auto;
+  padding: 30px 28px 56px;
+}
+.page-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 22px;
+}
+.page-head h1 {
+  margin: 0 0 4px;
+  font-size: 26px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+.page-head p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+.card {
+  margin-bottom: 16px;
+  padding: 18px 20px 16px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+}
+.card h2 {
+  margin: 0 0 4px;
+  font-size: 15px;
+  font-weight: 600;
+}
+.card .card-desc {
+  margin: 0 0 14px;
+  color: var(--muted);
+  font-size: 12.5px;
+}
+.field { margin-bottom: 14px; }
+.field:last-child { margin-bottom: 0; }
+.field label.field-label {
+  display: block;
+  margin-bottom: 5px;
+  color: var(--text-2);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+.text-input {
+  width: 100%;
+  height: 36px;
+  padding: 0 11px;
+  border: 1px solid var(--border-2);
+  border-radius: 6px;
+  outline: none;
+  background: var(--bg);
+  color: var(--text);
+  font-size: 13px;
+  font-family: var(--mono);
+}
+.text-input:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--accent-soft);
+}
+.hint {
+  margin: 5px 0 0;
+  color: var(--faint);
+  font-size: 11.5px;
+  line-height: 1.45;
+}
+.hint code {
+  padding: 1px 4px;
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  background: var(--bg-soft);
+  font-family: var(--mono);
+  font-size: 11px;
+}
+.inline-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.inline-row .text-input { flex: 1; min-width: 0; }
+.select-input {
+  font-family: var(--font);
+  font-weight: 500;
+  padding-right: 30px;
+}
+.engine-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: 8px;
+  padding: 2px 8px 2px 6px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 11px;
+  font-weight: 700;
+  vertical-align: middle;
+}
+.engine-pill svg { width: 12px; height: 12px; display: block; }
+.theme-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.theme-option {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 13px;
+  border: 1px solid var(--border-2);
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--text-2);
+  font-size: 13px;
+  cursor: pointer;
+}
+.theme-option:hover { background: var(--bg-soft); }
+.theme-option input { accent-color: var(--accent); margin: 0; }
+.theme-option.checked {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--text);
+  font-weight: 600;
+}
+.toggle-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin: 12px 0 0;
+  cursor: pointer;
+}
+.toggle-row input {
+  margin: 2px 0 0;
+  width: 15px;
+  height: 15px;
+  accent-color: var(--accent);
+  flex: none;
+}
+.toggle-text strong {
+  display: block;
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 600;
+}
+.toggle-text span {
+  display: block;
+  margin-top: 1px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.btn-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: 14px;
+}
+.btn {
+  height: 34px;
+  padding: 0 14px;
+  border: 1px solid var(--border-2);
+  border-radius: 6px;
+  background: var(--bg);
+  color: var(--text-2);
+  font-size: 13px;
+  font-weight: 500;
+}
+.btn:hover { background: var(--bg-soft); }
+.btn-primary {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #ffffff;
+}
+html[data-theme="dark"] .btn-primary { color: #202124; }
+.btn-primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+.btn-danger { color: var(--danger); border-color: var(--border-2); }
+.btn-danger:hover { background: var(--danger-soft); border-color: var(--danger); }
+.btn-small { height: 30px; padding: 0 11px; font-size: 12px; }
+.status {
+  min-height: 18px;
+  margin: 8px 0 0;
+  color: var(--muted);
+  font-size: 12px;
+}
+.status.ok { color: var(--success); }
+.status.err { color: var(--danger); }
+.data-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 0 2px;
+  border-top: 1px solid var(--border);
+  color: var(--text-2);
+  font-size: 13px;
+}
+.data-line:first-of-type { border-top: 0; padding-top: 0; }
+.data-line .value { color: var(--muted); font-size: 12.5px; }
+.about-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 18px;
+  color: var(--text-2);
+  font-size: 12.5px;
+}
+.about-grid dt { color: var(--muted); font-size: 11.5px; margin-bottom: 2px; }
+.about-grid dd { margin: 0 0 6px; }
+.save-bar {
+  position: sticky;
+  bottom: 0;
+  margin-top: 18px;
+  padding: 12px 0 6px;
+  background: linear-gradient(var(--bg) 70%, var(--bg));
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 10px;
+  border-top: 1px solid transparent;
+}
+.save-bar .status { margin: 0; flex: 1 1 auto; min-width: 120px; }
+.save-bar .status:empty { display: none; }
+@media (max-width: 640px) {
+  .wrap { padding: 20px 16px 96px; }
+  .page-head { margin-bottom: 18px; }
+  .card { padding: 16px 16px 14px; margin-bottom: 14px; }
+  .theme-options { gap: 10px; }
+  .btn { height: 36px; }
+  .btn-small { height: 32px; }
+  .save-bar { padding: 10px 0 8px; gap: 8px; }
+  .save-bar .btn { flex: 1 1 auto; }
+  .save-bar .status { flex: 1 1 100%; min-height: 0; }
+  .about-grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="page-head">
+    <div>
+      <h1>Settings</h1>
+      <p>Lemph Browser preferences are saved locally on this device.</p>
+    </div>
+  </div>
+
+  <form id="settingsForm" autocomplete="off">
+    <section class="card">
+      <h2>Search engine <span class="engine-pill" id="enginePill">Lemph</span></h2>
+      <p class="card-desc">Choose which search engine is used for address bar and new-tab searches. Your choice is saved on this device.</p>
+      <div class="field">
+        <label class="field-label" for="searchEngineSelect">Default search engine</label>
+        <select class="text-input select-input" id="searchEngineSelect">
+          <option value="lemph">Lemph (default)</option>
+          <option value="google">Google</option>
+          <option value="duckduckgo">DuckDuckGo</option>
+          <option value="brave">Brave Search</option>
+          <option value="firefox">Firefox (Google)</option>
+          <option value="custom">Custom search URL</option>
+        </select>
+        <p class="hint">Pick a preset, or choose Custom to edit the search URL below. Changes apply after you click Save changes.</p>
+      </div>
+      <div class="field">
+        <label class="field-label" for="searchUrlInput">Search URL</label>
+        <div class="inline-row">
+          <input class="text-input" id="searchUrlInput" type="text" spellcheck="false" value="https://lemph.stary.lol/search?q={query}">
+          <button class="btn btn-small" id="resetSearchBtn" type="button">Reset to Lemph</button>
+        </div>
+        <p class="hint">Use <code>{query}</code> or <code>%s</code> where the search terms go.</p>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Appearance</h2>
+      <p class="card-desc">Choose how the browser sidebar, toolbar, and Lemph pages look.</p>
+      <div class="theme-options" role="radiogroup" aria-label="Theme">
+        <label class="theme-option"><input type="radio" name="theme" value="system"><span>System</span></label>
+        <label class="theme-option"><input type="radio" name="theme" value="light"><span>Light</span></label>
+        <label class="theme-option"><input type="radio" name="theme" value="dark"><span>Dark</span></label>
+      </div>
+      <label class="toggle-row sidebar-setting">
+        <input type="checkbox" id="showSidebarToggle">
+        <span class="toggle-text"><strong>Show the tab sidebar</strong><span>Keep tabs and names in a vertical sidebar. You can also toggle it from the toolbar.</span></span>
+      </label>
+    </section>
+
+    <section class="card" id="security">
+      <h2>Privacy &amp; security</h2>
+      <p class="card-desc">Built-in protection that works on this device — no account and no remote lookups.</p>
+      <label class="toggle-row">
+        <input type="checkbox" id="adBlockingToggle">
+        <span class="toggle-text"><strong>Block ads</strong><span>Hides common ad slots and blocks requests to major ad networks.</span></span>
+      </label>
+      <label class="toggle-row">
+        <input type="checkbox" id="trackerBlockingToggle">
+        <span class="toggle-text"><strong>Block trackers</strong><span>Blocks analytics, social pixels, and cross-site tracking scripts.</span></span>
+      </label>
+      <label class="toggle-row">
+        <input type="checkbox" id="httpsOnlyToggle">
+        <span class="toggle-text"><strong>HTTPS-only mode</strong><span>Upgrades web addresses to HTTPS and blocks insecure mixed content.</span></span>
+      </label>
+    </section>
+
+    <section class="card">
+      <h2>Startup &amp; new tabs</h2>
+      <p class="card-desc">The built-in new tab page puts Lemph Search first, with your recent pages below.</p>
+      <label class="toggle-row">
+        <input type="checkbox" id="restoreSessionToggle">
+        <span class="toggle-text"><strong>Restore open tabs on startup</strong><span>Reopen the tabs that were open when you last closed Lemph Browser.</span></span>
+      </label>
+      <div class="field" style="margin-top: 16px;">
+        <label class="field-label" for="newTabUrlInput">Custom new tab address (optional)</label>
+        <input class="text-input" id="newTabUrlInput" type="text" spellcheck="false" placeholder="Leave empty for the built-in Lemph new tab page">
+        <p class="hint">Leave this empty to open the Lemph Search new tab page. Enter a web address such as <code>https://lemph.stary.lol/</code> to override it.</p>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Privacy &amp; data</h2>
+      <p class="card-desc">Browsing history is stored only on this device.</p>
+      <div class="data-line">
+        <span>Pages in history</span>
+        <span class="value" id="historyCount">0</span>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-small" id="openHistoryBtn" type="button">Open history</button>
+        <button class="btn btn-small" id="openPasswordsBtn" type="button">Open passwords</button>
+        <button class="btn btn-small btn-danger" id="clearHistoryBtn" type="button">Clear history</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>About Lemph Browser</h2>
+      <dl class="about-grid">
+        <div><dt>Version</dt><dd id="aboutVersion">1.4.1</dd></div>
+        <div><dt>Engine</dt><dd>Rust + system web view</dd></div>
+        <div><dt>Search engine</dt><dd id="aboutSearchEngine">Lemph</dd></div>
+        <div><dt>Accounts / tracking</dt><dd>None</dd></div>
+      </dl>
+      <div class="btn-row">
+        <button class="btn btn-small" id="openLemphBtn" type="button">Open Lemph Search</button>
+        <button class="btn btn-small" id="openAddBrowserBtn" type="button">Add Lemph to other browsers</button>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-small" id="checkUpdateBtn" type="button">Check for updates</button>
+        <span class="hint" id="updateStatus" style="margin:0;align-self:center;">Checking for updates…</span>
+      </div>
+    </section>
+
+    <div class="save-bar">
+      <button class="btn btn-primary" id="saveBtn" type="submit">Save changes</button>
+      <button class="btn" id="resetDefaultsBtn" type="button">Reset all settings</button>
+      <p class="status" id="settingsStatus" role="status" aria-live="polite"></p>
+    </div>
+  </form>
+</div>
+<script>{{SHARED_JS}}</script>
+<script>
+(function () {
+  "use strict";
+  var icons = window.lemphIcons;
+  var ipc = window.lemphIpc;
+  var DEFAULT_SEARCH_URL = "https://lemph.stary.lol/search?q={query}";
+  var SEARCH_ENGINES = {
+    lemph: { name: "Lemph", url: "https://lemph.stary.lol/search?q={query}" },
+    google: { name: "Google", url: "https://www.google.com/search?q={query}" },
+    duckduckgo: { name: "DuckDuckGo", url: "https://duckduckgo.com/?q={query}" },
+    brave: { name: "Brave Search", url: "https://search.brave.com/search?q={query}" },
+    firefox: { name: "Firefox (Google)", url: "https://www.google.com/search?q={query}&client=firefox-b-d" }
+  };
+  var form = document.getElementById("settingsForm");
+  var searchInput = document.getElementById("searchUrlInput");
+  var engineSelect = document.getElementById("searchEngineSelect");
+  var enginePill = document.getElementById("enginePill");
+  var aboutSearchEngine = document.getElementById("aboutSearchEngine");
+  var newTabInput = document.getElementById("newTabUrlInput");
+  var sidebarToggle = document.getElementById("showSidebarToggle");
+  var restoreToggle = document.getElementById("restoreSessionToggle");
+  var adToggle = document.getElementById("adBlockingToggle");
+  var trackerToggle = document.getElementById("trackerBlockingToggle");
+  var httpsToggle = document.getElementById("httpsOnlyToggle");
+  var checkUpdateBtn = document.getElementById("checkUpdateBtn");
+  var updateStatus = document.getElementById("updateStatus");
+  var historyCount = document.getElementById("historyCount");
+  var statusEl = document.getElementById("settingsStatus");
+  var current = null;
+  var historyItems = [];
+
+  function presetForUrl(url) {
+    var value = String(url || "").trim();
+    var keys = Object.keys(SEARCH_ENGINES);
+    for (var i = 0; i < keys.length; i++) {
+      if (SEARCH_ENGINES[keys[i]].url === value) return keys[i];
+    }
+    return "custom";
+  }
+
+  function engineName(key) {
+    if (key === "custom") {
+      var matched = presetForUrl(searchInput.value);
+      if (matched !== "custom") return SEARCH_ENGINES[matched].name;
+      return "Custom";
+    }
+    return (SEARCH_ENGINES[key] && SEARCH_ENGINES[key].name) || "Custom";
+  }
+
+  function syncEngineUi(key) {
+    var selected = key || presetForUrl(searchInput.value);
+    if (engineSelect) engineSelect.value = selected;
+    var name = engineName(selected);
+    if (enginePill) enginePill.innerHTML = (selected === "lemph" ? icons.lemph : icons.globe) + "<span>" + name + "</span>";
+    if (aboutSearchEngine) aboutSearchEngine.textContent = name + (selected === "lemph" ? " — lemph.stary.lol" : "");
+  }
+
+  syncEngineUi("lemph");
+
+  function setStatus(message, kind) {
+    statusEl.textContent = message || "";
+    statusEl.className = "status" + (kind ? " " + kind : "");
+  }
+
+  function selectedTheme() {
+    var checked = document.querySelector('input[name="theme"]:checked');
+    return checked ? checked.value : "system";
+  }
+
+  function syncThemeClasses() {
+    document.querySelectorAll("label.theme-option").forEach(function (label) {
+      var radio = label.querySelector('input[name="theme"]');
+      label.classList.toggle("checked", !!(radio && radio.checked));
+    });
+  }
+
+  function setTheme(theme) {
+    document.querySelectorAll('input[name="theme"]').forEach(function (radio) {
+      radio.checked = radio.value === theme;
+    });
+    syncThemeClasses();
+    window.lemphSetTheme(theme);
+  }
+
+  function fillSettings(settings) {
+    if (!settings) return;
+    current = settings;
+    searchInput.value = settings.searchUrl || DEFAULT_SEARCH_URL;
+    syncEngineUi(presetForUrl(searchInput.value));
+    newTabInput.value = settings.newTabUrl || "";
+    sidebarToggle.checked = settings.showSidebar !== false;
+    restoreToggle.checked = settings.restoreSession !== false;
+    if (adToggle) adToggle.checked = settings.adBlocking !== false;
+    if (trackerToggle) trackerToggle.checked = settings.trackerBlocking !== false;
+    if (httpsToggle) httpsToggle.checked = settings.httpsOnly !== false;
+    setTheme(settings.theme || "system");
+  }
+
+  function currentFormSettings() {
+    return {
+      theme: selectedTheme(),
+      searchUrl: searchInput.value.trim(),
+      newTabUrl: newTabInput.value.trim(),
+      showSidebar: sidebarToggle.checked,
+      restoreSession: restoreToggle.checked,
+      adBlocking: adToggle ? adToggle.checked : true,
+      trackerBlocking: trackerToggle ? trackerToggle.checked : true,
+      httpsOnly: httpsToggle ? httpsToggle.checked : true
+    };
+  }
+
+  window.lemphApplySettings = function (settings, count) {
+    fillSettings(settings);
+    if (typeof count === "number") {
+      historyItems = [];
+      historyCount.textContent = String(count);
+    }
+  };
+
+  window.lemphSettingsResult = function (ok, message, settings, count) {
+    if (ok) {
+      fillSettings(settings);
+      if (typeof count === "number") historyCount.textContent = String(count);
+      setStatus(message || "Settings saved.", "ok");
+    } else {
+      setStatus(message || "Could not save settings.", "err");
+    }
+  };
+
+  window.lemphSetHistory = function (entries) {
+    historyItems = Array.isArray(entries) ? entries : [];
+    historyCount.textContent = String(historyItems.length);
+  };
+
+  document.querySelectorAll('input[name="theme"]').forEach(function (radio) {
+    radio.addEventListener("change", function () {
+      syncThemeClasses();
+      if (radio.checked) window.lemphSetTheme(radio.value);
+    });
+  });
+
+  if (engineSelect) {
+    engineSelect.addEventListener("change", function () {
+      var key = engineSelect.value;
+      if (key !== "custom" && SEARCH_ENGINES[key]) {
+        searchInput.value = SEARCH_ENGINES[key].url;
+        syncEngineUi(key);
+        setStatus(SEARCH_ENGINES[key].name + " selected. Save changes to apply.", "");
+      } else {
+        syncEngineUi("custom");
+        searchInput.focus();
+      }
+    });
+  }
+
+  searchInput.addEventListener("input", function () {
+    syncEngineUi(presetForUrl(searchInput.value));
+  });
+
+  document.getElementById("resetSearchBtn").addEventListener("click", function () {
+    searchInput.value = DEFAULT_SEARCH_URL;
+    syncEngineUi("lemph");
+    setStatus("Lemph search URL restored. Save to apply.", "");
+  });
+
+  form.addEventListener("submit", function (event) {
+    event.preventDefault();
+    setStatus("Saving…", "");
+    ipc({ cmd: "save_settings", settings: currentFormSettings() });
+  });
+
+  document.getElementById("resetDefaultsBtn").addEventListener("click", function () {
+    searchInput.value = DEFAULT_SEARCH_URL;
+    syncEngineUi("lemph");
+    newTabInput.value = "";
+    sidebarToggle.checked = true;
+    restoreToggle.checked = true;
+    if (adToggle) adToggle.checked = true;
+    if (trackerToggle) trackerToggle.checked = true;
+    if (httpsToggle) httpsToggle.checked = true;
+    setTheme("system");
+    setStatus("Defaults restored. Click Save changes to apply.", "");
+  });
+
+  document.getElementById("openHistoryBtn").addEventListener("click", function () {
+    ipc({ cmd: "open_internal", page: "history" });
+  });
+  document.getElementById("openPasswordsBtn").addEventListener("click", function () {
+    ipc({ cmd: "open_internal", page: "passwords" });
+  });
+
+  document.getElementById("clearHistoryBtn").addEventListener("click", function () {
+    ipc({ cmd: "clear_history" });
+    setStatus("History cleared.", "ok");
+  });
+
+  document.getElementById("openLemphBtn").addEventListener("click", function () {
+    ipc({ cmd: "open_url", url: "https://lemph.stary.lol/" });
+  });
+
+  document.getElementById("openAddBrowserBtn").addEventListener("click", function () {
+    ipc({ cmd: "open_url", url: "https://lemph.stary.lol/browser" });
+  });
+
+  function checkForUpdates() {
+    if (!updateStatus || !checkUpdateBtn) return;
+    updateStatus.textContent = "Checking for updates…";
+    checkUpdateBtn.textContent = "Check for updates";
+    delete checkUpdateBtn.dataset.url;
+    var version = (document.getElementById("aboutVersion") || {}).textContent || "1.4.1";
+    var platform = window.LemphAndroid ? "android" : "";
+    fetch("https://lemph.stary.lol/api/app/update?version=" + encodeURIComponent(version.trim()) + "&platform=" + encodeURIComponent(platform), { cache: "no-store", headers: { Accept: "application/json" } })
+      .then(function (res) { if (!res.ok) throw new Error("HTTP " + res.status); return res.json(); })
+      .then(function (data) {
+        if (data && data.updateAvailable) {
+          updateStatus.textContent = "Update available: v" + data.latestVersion;
+          checkUpdateBtn.textContent = "Get update";
+          checkUpdateBtn.dataset.url = data.downloadUrl ? "https://lemph.stary.lol" + data.downloadUrl : "https://lemph.stary.lol/downloads";
+        } else {
+          updateStatus.textContent = "Up to date (v" + version.trim() + ").";
+        }
+      })
+      .catch(function () { updateStatus.textContent = "Could not check for updates."; });
+  }
+  if (checkUpdateBtn) checkUpdateBtn.addEventListener("click", function () {
+    if (checkUpdateBtn.dataset.url) ipc({ cmd: "open_url", url: checkUpdateBtn.dataset.url });
+    else checkForUpdates();
+  });
+  checkForUpdates();
+
+  // Keep the UI responsive if a user picks a theme while editing.
+  ipc({ cmd: "get_settings" });
+})();
+</script>
+</body>
+</html>

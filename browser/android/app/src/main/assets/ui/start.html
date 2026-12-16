@@ -1,0 +1,729 @@
+<!doctype html>
+<html lang="en" data-theme="light" class="android">
+<head>
+<script>window.ipc = { postMessage: function (message) { try { if (window.LemphAndroid && window.LemphAndroid.postMessage) window.LemphAndroid.postMessage(String(message)); } catch (err) {} } };</script>
+<style>html.android .sidebar-setting { display: none !important; }</style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>New Tab</title>
+<style>
+:root {
+  --font: Arial, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+  --sidebar-w: 260px;
+  --toolbar-h: 48px;
+}
+
+html[data-theme="light"] {
+  color-scheme: light;
+  --bg: #ffffff;
+  --bg-soft: #f8f9fa;
+  --surface: #ffffff;
+  --chrome: #f5f6f7;
+  --chrome-2: #e8eaed;
+  --text: #202124;
+  --text-2: #3c4043;
+  --muted: #5f6368;
+  --faint: #70757a;
+  --border: #dfe1e5;
+  --border-2: #d0d4d9;
+  --accent: #1a73e8;
+  --accent-hover: #1765cc;
+  --accent-soft: #e8f0fe;
+  --active: #d2e3fc;
+  --danger: #d93025;
+  --danger-soft: #fce8e6;
+  --success: #188038;
+  --shadow: 0 1px 6px rgba(32, 33, 36, 0.28);
+  --shadow-lg: 0 4px 16px rgba(32, 33, 36, 0.22);
+  --hover: rgba(60, 64, 67, 0.08);
+  --input-bg: #f1f3f4;
+  --input-focus: #ffffff;
+  --scroll: #c1c5c9;
+}
+
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #202124;
+  --bg-soft: #292a2d;
+  --surface: #292a2d;
+  --chrome: #202124;
+  --chrome-2: #35363a;
+  --text: #e8eaed;
+  --text-2: #bdc1c6;
+  --muted: #9aa0a6;
+  --faint: #9aa0a6;
+  --border: #3c4043;
+  --border-2: #5f6368;
+  --accent: #8ab4f8;
+  --accent-hover: #aecbfa;
+  --accent-soft: #394457;
+  --active: #394457;
+  --danger: #f28b82;
+  --danger-soft: #4a2a28;
+  --success: #81c995;
+  --shadow: 0 1px 8px rgba(0, 0, 0, 0.55);
+  --shadow-lg: 0 4px 18px rgba(0, 0, 0, 0.65);
+  --hover: rgba(255, 255, 255, 0.08);
+  --input-bg: #292a2d;
+  --input-focus: #202124;
+  --scroll: #5f6368;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  font-family: var(--font);
+  font-size: 13px;
+  line-height: 1.45;
+  background: var(--bg);
+  color: var(--text);
+  -webkit-font-smoothing: antialiased;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+a {
+  color: var(--accent);
+  text-decoration: none;
+}
+
+a:hover {
+  text-decoration: underline;
+}
+
+::-webkit-scrollbar {
+  width: 9px;
+  height: 9px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--scroll);
+  border-radius: 999px;
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+button:focus,
+select:focus,
+a:focus,
+textarea:focus {
+  outline: none;
+}
+
+button:focus-visible,
+select:focus-visible,
+a:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+input:focus {
+  outline: none;
+}
+
+input:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.search-input:focus-visible,
+.address-input:focus-visible,
+.text-input:focus-visible,
+.filter-input:focus-visible {
+  outline: none;
+}
+
+html, body { height: 100%; overflow-y: auto; }
+body { background: var(--bg); color: var(--text); }
+.page {
+  min-height: 100%;
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 0 28px 32px;
+  display: flex;
+  flex-direction: column;
+}
+.hero {
+  padding-top: clamp(64px, 15vh, 136px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.logo-row { display: flex; align-items: center; gap: 10px; }
+.logo-mark {
+  width: 54px;
+  height: 54px;
+  flex: none;
+  color: var(--accent);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.logo-mark svg { width: 54px; height: 54px; display: block; }
+.logo-word {
+  font-size: 58px;
+  font-weight: 700;
+  letter-spacing: -0.05em;
+  line-height: 1;
+  color: var(--text);
+}
+.tagline {
+  margin: 13px 0 26px;
+  color: var(--muted);
+  font-size: 14px;
+  text-align: center;
+}
+.search-form {
+  width: min(100%, 600px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.search-pill {
+  width: 100%;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  padding: 0 6px 0 16px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  box-shadow: 0 1px 6px rgba(32, 33, 36, 0.14);
+  transition: box-shadow 0.15s, border-color 0.15s;
+}
+html[data-theme="dark"] .search-pill { box-shadow: 0 1px 8px rgba(0, 0, 0, 0.45); }
+.search-pill:focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 2px 12px rgba(26, 115, 232, 0.22);
+}
+.search-pill .icon {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--muted);
+}
+.search-pill .icon svg { width: 19px; height: 19px; }
+.search-input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  padding: 0 12px;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: var(--text);
+  font-size: 16px;
+}
+.search-input::placeholder { color: var(--faint); }
+.search-go {
+  width: 36px;
+  height: 36px;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.search-go:hover { background: var(--accent); color: #fff; }
+.search-go svg { width: 17px; height: 17px; }
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 22px;
+}
+.btn {
+  height: 36px;
+  padding: 0 16px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: var(--bg-soft);
+  color: var(--text-2);
+  font-size: 13.5px;
+}
+.btn:hover {
+  border-color: var(--border-2);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+}
+.example-row {
+  margin-top: 16px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  color: var(--faint);
+  font-size: 12.5px;
+}
+.example-row > * {
+  margin: 2px 6px;
+}
+.example-btn {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  font-size: 12.5px;
+}
+.example-btn:hover { text-decoration: underline; }
+.sections {
+  margin-top: 20px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+.section-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 11px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--text-2);
+  font-size: 12px;
+}
+.section-chip:hover {
+  background: var(--bg-soft);
+  border-color: var(--border-2);
+  text-decoration: none;
+}
+.recent {
+  width: min(100%, 640px);
+  margin: 34px auto 0;
+}
+.recent-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 6px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+.recent-head button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 400;
+}
+.recent-head button:hover { text-decoration: underline; }
+.recent-list {
+  border-top: 1px solid var(--border);
+  padding-top: 4px;
+}
+.recent-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 6px;
+  border-radius: 6px;
+  color: var(--text);
+  cursor: default;
+}
+.recent-item:hover { background: var(--hover); }
+.recent-fav {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--muted);
+}
+.recent-fav svg { width: 15px; height: 15px; }
+.recent-body { flex: 1; min-width: 0; }
+.recent-title {
+  font-size: 13px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.recent-url {
+  color: var(--muted);
+  font-size: 11.5px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.recent-time {
+  flex: none;
+  color: var(--faint);
+  font-size: 11px;
+}
+.recent-empty {
+  padding: 12px 6px 4px;
+  color: var(--faint);
+  font-size: 12px;
+}
+.footer-note {
+  margin-top: auto;
+  padding-top: 32px;
+  text-align: center;
+  color: var(--faint);
+  font-size: 11.5px;
+}
+.update-row {
+  margin-top: 18px;
+  text-align: center;
+}
+.update-pill {
+  height: 32px;
+  padding: 0 14px;
+  border: 1px solid var(--accent);
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 700;
+}
+.update-pill:hover { background: var(--accent); color: #ffffff; }
+html[data-theme="dark"] .update-pill:hover { color: #202124; }
+.private-panel {
+  display: none;
+  width: min(100%, 720px);
+  margin: 26px auto 0;
+  padding: 18px 20px 20px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+  text-align: left;
+}
+body.is-private .private-panel { display: block; }
+body.is-private .recent { display: none; }
+body.is-private .tagline { margin-bottom: 18px; }
+.private-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 4px;
+}
+.private-head h2 { margin: 0; color: var(--text); font-size: 18px; font-weight: 600; }
+.private-pill {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.private-intro { margin: 0 0 14px; color: var(--muted); font-size: 13px; line-height: 1.5; }
+.private-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.private-card {
+  padding: 12px 13px;
+  border: 1px solid var(--divider);
+  border-radius: 9px;
+  background: var(--bg-soft);
+}
+.private-card-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 5px; }
+.private-card h3 { margin: 0; color: var(--text); font-size: 13px; font-weight: 600; }
+.private-status { color: var(--success); font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; }
+.private-card p { margin: 0; color: var(--muted); font-size: 11.5px; line-height: 1.45; }
+@media (max-width: 600px) {
+  .private-grid { grid-template-columns: 1fr; }
+}
+@media (max-height: 620px) {
+  .hero { padding-top: 36px; }
+  .logo-word { font-size: 44px; }
+  .logo-mark, .logo-mark svg { width: 42px; height: 42px; }
+  .recent { margin-top: 22px; }
+}
+</style>
+</head>
+<body>
+<div class="page">
+  <section class="hero">
+    <div class="logo-row">
+      <span class="logo-mark" id="logoMark"></span>
+      <span class="logo-word">Lemph</span>
+    </div>
+    <p class="tagline">Search the web for results, images, videos, news, shopping, and more.</p>
+    <form class="search-form" id="searchForm" autocomplete="off">
+      <div class="search-pill">
+        <span class="icon" id="searchIcon"></span>
+        <label class="sr-only" for="searchInput">Search with Lemph</label>
+        <input class="search-input" id="searchInput" type="text" placeholder="Search with Lemph or URL" spellcheck="false" autocomplete="off" autofocus>
+        <button class="search-go" type="submit" aria-label="Search" title="Search with Lemph">
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="8.8" cy="8.8" r="5.4"/><path d="m12.8 12.8 4 4"/></svg>
+        </button>
+      </div>
+      <div class="buttons">
+        <button class="btn" type="submit">Lemph Search</button>
+        <button class="btn" id="curiousBtn" type="button">I’m Feeling Curious</button>
+      </div>
+      <div class="example-row" id="exampleRow"></div>
+    </form>
+    <div class="sections">
+      <a class="section-chip" href="https://lemph.stary.lol/" data-url="https://lemph.stary.lol/">Lemph Search</a>
+      <a class="section-chip" href="https://lemph.stary.lol/search?q=best+laptop&tab=images" data-url="https://lemph.stary.lol/search?q=best+laptop&tab=images">Images</a>
+      <a class="section-chip" href="https://lemph.stary.lol/search?q=python+tutorial&tab=videos" data-url="https://lemph.stary.lol/search?q=python+tutorial&tab=videos">Videos</a>
+      <a class="section-chip" href="https://lemph.stary.lol/search?q=technology+news" data-url="https://lemph.stary.lol/search?q=technology+news">News</a>
+      <a class="section-chip" href="https://lemph.stary.lol/search?q=amazon" data-url="https://lemph.stary.lol/search?q=amazon">Shopping</a>
+      <a class="section-chip" href="https://lemph.stary.lol/search?q=python+books" data-url="https://lemph.stary.lol/search?q=python+books">Books</a>
+      <a class="section-chip" href="https://lemph.stary.lol/search?q=healthy+recipes" data-url="https://lemph.stary.lol/search?q=healthy+recipes">Recipes</a>
+      <a class="section-chip" href="https://lemph.stary.lol/search?q=travel+guide" data-url="https://lemph.stary.lol/search?q=travel+guide">Travel</a>
+    </div>
+  </section>
+
+  <section class="private-panel" id="privatePanel" aria-label="Private browsing">
+    <div class="private-head">
+      <span class="private-pill">Private</span>
+      <h2>Private browsing mode</h2>
+    </div>
+    <p class="private-intro">This session stays separate: history, session restore, cookies and site data from these tabs are discarded when you leave private mode. Search queries are encrypted before they leave the page.</p>
+    <div class="private-grid">
+      <article class="private-card">
+        <div class="private-card-head"><h3>All data encrypted</h3><span class="private-status">HTTPS</span></div>
+        <p>HTTPS-only is enforced, search queries are encrypted before they are sent, and session data is not saved to disk. Saved passwords remain encrypted with AES-256-GCM.</p>
+      </article>
+      <article class="private-card">
+        <div class="private-card-head"><h3>Suggested ad blocker</h3><span class="private-status">On</span></div>
+        <p>Built-in ad blocking and tracker blocking are enabled automatically for private tabs — no extension required.</p>
+      </article>
+      <article class="private-card">
+        <div class="private-card-head"><h3>Encrypted search</h3><span class="private-status">Active</span></div>
+        <p>Lemph private searches are encrypted with the server public key before being sent. Query text is removed from the URL and does not appear in server logs.</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="recent" aria-labelledby="recentTitle">
+    <div class="recent-head">
+      <span id="recentTitle">Recent pages</span>
+      <button type="button" id="openHistoryBtn">View history</button>
+    </div>
+    <div class="recent-list" id="recentList">
+      <div class="recent-empty">Pages you visit will appear here.</div>
+    </div>
+  </section>
+
+  <div class="update-row" id="updateRow" hidden>
+    <button type="button" class="update-pill" id="updateBtn">Update available</button>
+  </div>
+  <div class="footer-note">Lemph Browser 1.4.1 · searches go to lemph.stary.lol</div>
+</div>
+<script>/* Lemph Browser shared helpers. */
+(function () {
+  "use strict";
+
+  function resolveTheme(theme) {
+    if (theme === "dark" || theme === "light") return theme;
+    try {
+      return window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+    } catch (err) {
+      return "light";
+    }
+  }
+
+  window.lemphSetTheme = function (theme) {
+    document.documentElement.dataset.theme = resolveTheme(theme);
+  };
+
+  window.lemphResolveTheme = resolveTheme;
+
+  window.lemphEsc = function (value) {
+    var map = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
+    return String(value == null ? "" : value).replace(/[&<>"']/g, function (c) { return map[c]; });
+  };
+
+  window.lemphIpc = function (payload) {
+    try {
+      if (window.ipc && window.ipc.postMessage) window.ipc.postMessage(JSON.stringify(payload));
+    } catch (err) {
+      /* ignore */
+    }
+  };
+
+  window.lemphIcons = {
+    lemph: '<svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><circle cx="13.5" cy="13.5" r="8.6" stroke="currentColor" stroke-width="3.2"/><path d="M10.9 9.4v8.4h5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="m20 20 7.2 7.2" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/></svg>',
+    globe: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="5.7"/><path d="M2.5 8h11M8 2.3c1.6 1.6 2.4 3.5 2.4 5.7S9.6 12.1 8 13.7M8 2.3C6.4 3.9 5.6 5.8 5.6 8s.8 4.1 2.4 5.7"/></svg>',
+    settings: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" aria-hidden="true"><path d="M3 5.5h8.5M15.8 5.5H17M3 10h2.3M9.3 10H17M3 14.5h6.3M13.6 14.5H17"/><circle cx="13.7" cy="5.5" r="1.8"/><circle cx="7.2" cy="10" r="1.8"/><circle cx="11.5" cy="14.5" r="1.8"/></svg>',
+    clock: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="5.8"/><path d="M8 4.6V8l2.3 1.5"/></svg>',
+    settingsTab: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" aria-hidden="true"><path d="M3 5.5h8.5M15.8 5.5H17M3 10h2.3M9.3 10H17M3 14.5h6.3M13.6 14.5H17"/><circle cx="13.7" cy="5.5" r="1.8"/><circle cx="7.2" cy="10" r="1.8"/><circle cx="11.5" cy="14.5" r="1.8"/></svg>',
+    close: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="m4.5 4.5 7 7M11.5 4.5l-7 7"/></svg>',
+    plus: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M8 3v10M3 8h10"/></svg>',
+    star: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="m10 2.6 2.25 4.56 5.03.73-3.64 3.55.86 5.01L10 14.08 5.5 16.45l.86-5.01L2.72 7.89l5.03-.73L10 2.6Z"/></svg>',
+    starFilled: '<svg viewBox="0 0 20 20" fill="currentColor" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="m10 2.6 2.25 4.56 5.03.73-3.64 3.55.86 5.01L10 14.08 5.5 16.45l.86-5.01L2.72 7.89l5.03-.73L10 2.6Z"/></svg>',
+    download: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3v9.5"/><path d="m6.2 9.4 3.8 3.8 3.8-3.8"/><path d="M3.5 15.8h13"/></svg>',
+    downloadTab: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3v9.5"/><path d="m6.2 9.4 3.8 3.8 3.8-3.8"/><path d="M3.5 15.8h13"/></svg>',
+    puzzle: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.6 3.2a1.7 1.7 0 0 1 3.4 0c0 .5-.2.8-.2 1.2h2.7a1 1 0 0 1 1 1v2.4c.4 0 .7-.2 1.2-.2a1.7 1.7 0 0 1 0 3.4c-.5 0-.8-.2-1.2-.2v2.5a1 1 0 0 1-1 1h-2.4c0 .4.2.7.2 1.2a1.7 1.7 0 0 1-3.4 0c0-.5.2-.8.2-1.2H4.7a1 1 0 0 1-1-1v-2.4c.4 0 .7.2 1.2.2a1.7 1.7 0 0 1 0-3.4c.5 0 .8.2 1.2.2V5.4a1 1 0 0 1 1-1h.7c0-.4-.2-.7-.2-1.2Z"/></svg>',
+    copy: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="7" width="9" height="9" rx="1.5"/><path d="M13 7V5.5A1.5 1.5 0 0 0 11.5 4h-6A1.5 1.5 0 0 0 4 5.5v6A1.5 1.5 0 0 0 5.5 13H7"/></svg>',
+    folder: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6.2A1.7 1.7 0 0 1 4.7 4.5h3.1l1.5 1.8h6A1.7 1.7 0 0 1 17 8v5.8a1.7 1.7 0 0 1-1.7 1.7H4.7A1.7 1.7 0 0 1 3 13.8V6.2Z"/></svg>',
+    file: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 2.8h6.2L15 6.6v10.6H5V2.8Z"/><path d="M11.2 2.8v3.8H15"/><path d="M7.4 10.2h5.2M7.4 12.8h3.6"/></svg>',
+    key: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7" cy="10" r="3.2"/><path d="M10.2 10H17M14.2 10v2.3M16.6 10v1.8"/></svg>'
+  };
+})();
+</script>
+<script>
+(function () {
+  "use strict";
+  var icons = window.lemphIcons;
+  var esc = window.lemphEsc;
+  var ipc = window.lemphIpc;
+  var examples = ["weather London", "best laptop", "15% of 80", "python tutorial", "amazon", "healthy recipes", "10 km to miles", "new movies"];
+  var input = document.getElementById("searchInput");
+  var form = document.getElementById("searchForm");
+  var recentList = document.getElementById("recentList");
+
+  document.getElementById("logoMark").innerHTML = icons.lemph;
+  document.getElementById("searchIcon").innerHTML = '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="8.7" cy="8.7" r="5.3"/><path d="m12.7 12.7 4 4"/></svg>';
+
+  function runSearch(query) {
+    ipc({ cmd: "search", q: String(query || "").trim() });
+  }
+  function openUrl(url) {
+    ipc({ cmd: "open_url", url: url });
+  }
+  window.lemphSetPrivate = function (on) {
+    document.body.classList.toggle("is-private", !!on);
+  };
+
+  form.addEventListener("submit", function (event) {
+    event.preventDefault();
+    runSearch(input.value);
+  });
+  document.getElementById("curiousBtn").addEventListener("click", function () {
+    var pick = examples[Math.floor(Math.random() * examples.length)];
+    input.value = pick;
+    runSearch(pick);
+  });
+
+  document.getElementById("exampleRow").innerHTML = '<span>Try</span>' + examples.map(function (term) {
+    return '<button type="button" class="example-btn" data-query="' + esc(term) + '">' + esc(term) + "</button>";
+  }).join("");
+  document.getElementById("exampleRow").addEventListener("click", function (event) {
+    var btn = event.target.closest("[data-query]");
+    if (!btn) return;
+    input.value = btn.dataset.query;
+    runSearch(btn.dataset.query);
+  });
+
+  document.querySelectorAll(".section-chip").forEach(function (chip) {
+    chip.addEventListener("click", function (event) {
+      event.preventDefault();
+      openUrl(chip.dataset.url || chip.href);
+    });
+  });
+
+  document.getElementById("openHistoryBtn").addEventListener("click", function () {
+    ipc({ cmd: "open_internal", page: "history" });
+  });
+
+  function timeLabel(ts) {
+    var date = new Date(Number(ts) * 1000);
+    if (isNaN(date.getTime())) return "";
+    var seconds = Math.max(0, (Date.now() - date.getTime()) / 1000);
+    if (seconds < 60) return "just now";
+    if (seconds < 3600) return Math.floor(seconds / 60) + "m ago";
+    if (seconds < 86400) return Math.floor(seconds / 3600) + "h ago";
+    if (seconds < 86400 * 7) return Math.floor(seconds / 86400) + "d ago";
+    return (date.getMonth() + 1) + "/" + date.getDate() + "/" + String(date.getFullYear()).slice(-2);
+  }
+
+  window.lemphSetHistory = function (entries) {
+    entries = Array.isArray(entries) ? entries : [];
+    if (!entries.length) {
+      recentList.innerHTML = '<div class="recent-empty">Pages you visit will appear here.</div>';
+      return;
+    }
+    recentList.innerHTML = entries.slice(0, 6).map(function (entry) {
+      var host = "";
+      try { host = new URL(entry.url).hostname.replace(/^www\./, ""); } catch (err) { host = entry.url; }
+      var fav = "";
+      try { fav = new URL(entry.url).origin + "/favicon.ico"; } catch (err) {}
+      return '<div class="recent-item" data-url="' + esc(entry.url) + '" title="' + esc(entry.url) + '">' +
+        '<span class="recent-fav">' + (fav ? '<img src="' + esc(fav) + '" alt="" width="16" height="16" style="border-radius:3px;display:block">' : icons.globe) + "</span>" +
+        '<span class="recent-body"><div class="recent-title">' + esc(entry.title || host) + '</div><div class="recent-url">' + esc(host + (entry.url.indexOf(host) >= 0 ? entry.url.slice(entry.url.indexOf(host) + host.length) : "")) + "</div></span>" +
+        '<span class="recent-time">' + esc(timeLabel(entry.visitedAt)) + "</span>" +
+        "</div>";
+    }).join("");
+  };
+
+  recentList.addEventListener("click", function (event) {
+    var item = event.target.closest("[data-url]");
+    if (item) openUrl(item.dataset.url);
+  });
+  recentList.addEventListener("error", function (event) {
+    var img = event.target;
+    if (!img || img.tagName !== "IMG") return;
+    var holder = img.parentNode;
+    if (holder) holder.innerHTML = icons.globe;
+  }, true);
+
+  function checkForUpdates() {
+    var button = document.getElementById("updateBtn");
+    var row = document.getElementById("updateRow");
+    if (!button || !row) return;
+    var platform = window.LemphAndroid ? "android" : "";
+    fetch("https://lemph.stary.lol/api/app/update?version=1.4.1&platform=" + encodeURIComponent(platform), { cache: "no-store", headers: { Accept: "application/json" } })
+      .then(function (res) { return res.ok ? res.json() : null; })
+      .then(function (data) {
+        if (!data || !data.updateAvailable) return;
+        row.hidden = false;
+        button.textContent = "Update available: v" + data.latestVersion;
+        button.dataset.url = data.downloadUrl ? "https://lemph.stary.lol" + data.downloadUrl : "https://lemph.stary.lol/downloads";
+      })
+      .catch(function () {});
+    button.addEventListener("click", function () {
+      openUrl(button.dataset.url || "https://lemph.stary.lol/downloads");
+    });
+  }
+  checkForUpdates();
+  ipc({ cmd: "get_start_data" });
+})();
+</script>
+</body>
+</html>

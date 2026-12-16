@@ -1,0 +1,31 @@
+{
+  "id": "lemph-page-tools",
+  "name": "Lemph Page Tools",
+  "version": "1.1.0",
+  "author": "Lemph",
+  "category": "Tools",
+  "description": "Adds a small Copy page title button to matching pages.",
+  "matches": [
+    "<all_urls>"
+  ],
+  "runAt": "document_end",
+  "permissions": [
+    "Read page titles on all sites",
+    "Write to the clipboard when you click the button"
+  ],
+  "updatedAt": "2026-12-15",
+  "files": {
+    "content.css": "#lemph-ext-page-tools {\n  position: fixed;\n  right: 18px;\n  bottom: 18px;\n  z-index: 2147483646;\n  padding: 8px 12px;\n  border: 1px solid #1a73e8;\n  border-radius: 999px;\n  background: #ffffff;\n  color: #1a73e8;\n  font: 600 12px/1.2 Arial, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif;\n  box-shadow: 0 2px 10px rgba(32, 33, 36, 0.22);\n  cursor: pointer;\n}\n#lemph-ext-page-tools:hover { background: #e8f0fe; }\n@media (prefers-color-scheme: dark) {\n  #lemph-ext-page-tools { background: #292a2d; color: #8ab4f8; border-color: #8ab4f8; }\n  #lemph-ext-page-tools:hover { background: #394457; }\n}\n",
+    "content.js": "(function () {\n  if (document.getElementById(\"lemph-ext-page-tools\")) return;\n  function addButton() {\n    if (document.getElementById(\"lemph-ext-page-tools\") || !document.body) return;\n    var button = document.createElement(\"button\");\n    button.id = \"lemph-ext-page-tools\";\n    button.type = \"button\";\n    button.textContent = \"Copy page title\";\n    button.title = \"Lemph Page Tools extension\";\n    button.addEventListener(\"click\", function (event) {\n      event.preventDefault();\n      event.stopPropagation();\n      var title = document.title || location.href;\n      function show(label) {\n        button.textContent = label;\n        window.setTimeout(function () { button.textContent = \"Copy page title\"; }, 1600);\n      }\n      try {\n        if (navigator.clipboard && navigator.clipboard.writeText) {\n          navigator.clipboard.writeText(title).then(function () { show(\"Copied title\"); }, function () { show(\"Title: \" + title.slice(0, 40)); });\n        } else {\n          show(\"Title: \" + title.slice(0, 40));\n        }\n      } catch (err) {\n        show(\"Title: \" + title.slice(0, 40));\n      }\n    });\n    document.body.appendChild(button);\n  }\n  if (document.readyState === \"loading\") document.addEventListener(\"DOMContentLoaded\", addButton, { once: true });\n  else addButton();\n})();\n",
+    "manifest.json": "{\n  \"name\": \"Lemph Page Tools\",\n  \"version\": \"1.1.0\",\n  \"description\": \"Adds a small Copy page title button to matching pages.\",\n  \"matches\": [\n    \"<all_urls>\"\n  ],\n  \"js\": [\n    \"content.js\"\n  ],\n  \"css\": [\n    \"content.css\"\n  ],\n  \"runAt\": \"document_end\"\n}\n"
+  },
+  "checksum": "69f2484b82f7d0a123a3cd9d12fd99067a084380f4e57b8eea4ca5249f547579",
+  "checks": [
+    "Fields and id",
+    "File paths and sizes",
+    "Package script scan",
+    "Manifest match",
+    "Checksum match"
+  ],
+  "size": 2164
+}

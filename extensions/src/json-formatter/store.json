@@ -1,0 +1,9 @@
+{
+  "author": "Lemph",
+  "category": "Developer",
+  "permissions": [
+    "Read and reformat JSON pages on all sites",
+    "Write to the clipboard when you click Copy"
+  ],
+  "updatedAt": "2026-12-15"
+}

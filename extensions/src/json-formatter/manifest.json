@@ -1,0 +1,15 @@
+{
+  "name": "JSON Formatter",
+  "version": "1.0.0",
+  "description": "Pretty-prints raw JSON pages and adds a one-click copy button.",
+  "matches": [
+    "<all_urls>"
+  ],
+  "js": [
+    "content.js"
+  ],
+  "css": [
+    "content.css"
+  ],
+  "runAt": "document_end"
+}

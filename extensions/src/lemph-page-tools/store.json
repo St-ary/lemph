@@ -1,0 +1,9 @@
+{
+  "author": "Lemph",
+  "category": "Tools",
+  "permissions": [
+    "Read page titles on all sites",
+    "Write to the clipboard when you click the button"
+  ],
+  "updatedAt": "2026-12-15"
+}

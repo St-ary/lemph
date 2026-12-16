@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<title>Downloads</title>
+<style>
+{{SHARED_CSS}}
+html, body { height: 100%; overflow-y: auto; }
+body { background: var(--bg); color: var(--text); }
+.wrap { max-width: 860px; margin: 0 auto; padding: 30px 28px 56px; }
+.page-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 16px; }
+.page-head h1 { margin: 0 0 4px; font-size: 26px; font-weight: 500; letter-spacing: -0.01em; }
+.page-head p { margin: 0; color: var(--muted); font-size: 13px; }
+.head-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.btn {
+  height: 34px; padding: 0 13px; border: 1px solid var(--border-2); border-radius: 6px;
+  background: var(--bg); color: var(--text-2); font-size: 12.5px; font-weight: 500;
+}
+.btn:hover { background: var(--bg-soft); }
+.btn-danger { color: var(--danger); }
+.btn-danger:hover { background: var(--danger-soft); border-color: var(--danger); }
+.btn-small { height: 28px; padding: 0 10px; font-size: 12px; }
+.entry {
+  display: flex; align-items: center; gap: 12px; padding: 13px 8px;
+  border-bottom: 1px solid var(--border);
+}
+.entry:hover { background: var(--hover); border-radius: 7px; }
+.entry-icon {
+  width: 32px; height: 32px; flex: none; border: 1px solid var(--border); border-radius: 7px;
+  background: var(--bg-soft); color: var(--muted); display: flex; align-items: center; justify-content: center;
+}
+.entry-icon svg { width: 18px; height: 18px; }
+.entry.is-done .entry-icon { color: var(--accent); border-color: var(--border-2); }
+.entry.is-failed .entry-icon { color: var(--danger); }
+.entry-body { flex: 1; min-width: 0; }
+.entry-title { color: var(--text); font-size: 13.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.entry-meta { color: var(--muted); font-size: 11.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.entry-url { color: var(--faint); font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.entry-state { flex: none; margin-left: 8px; font-size: 11.5px; color: var(--muted); white-space: nowrap; }
+.entry-state.done { color: var(--success); }
+.entry-state.failed { color: var(--danger); }
+.entry-actions { display: flex; align-items: center; gap: 6px; flex: none; }
+.icon-btn {
+  width: 28px; height: 28px; display: flex; align-items: center; justify-content: center;
+  padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--muted);
+}
+.icon-btn:hover { background: var(--chrome-2); color: var(--text); }
+.icon-btn svg { width: 14px; height: 14px; }
+.spinner {
+  width: 14px; height: 14px; border: 2px solid var(--border-2); border-top-color: var(--accent);
+  border-radius: 50%; animation: spin 0.8s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+.empty {
+  padding: 42px 12px; border: 1px dashed var(--border-2); border-radius: 10px;
+  color: var(--muted); text-align: center; font-size: 13px;
+}
+.empty strong { display: block; margin-bottom: 4px; color: var(--text-2); font-size: 14px; font-weight: 600; }
+.note { margin: 12px 0 0; color: var(--faint); font-size: 11.5px; }
+.status { min-height: 18px; margin: 0 0 10px; color: var(--muted); font-size: 12px; }
+.status:empty { display: none; }
+@media (max-width: 640px) {
+  .wrap { padding: 20px 16px 48px; }
+  .page-head { flex-direction: column; align-items: flex-start; gap: 12px; }
+  .head-actions { width: 100%; }
+  .head-actions .btn { flex: 0 1 auto; }
+  .entry-state { display: none; }
+  .entry { gap: 11px; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="page-head">
+    <div>
+      <h1>Downloads</h1>
+      <p id="downloadsSubtitle">Files downloaded in Lemph Browser appear here.</p>
+    </div>
+    <div class="head-actions">
+      <button class="btn" id="openFolderBtn" type="button">Open downloads folder</button>
+      <button class="btn btn-danger" id="clearDownloadsBtn" type="button">Clear list</button>
+    </div>
+  </div>
+  <div class="status" id="downloadsStatus" role="status" aria-live="polite"></div>
+  <div id="downloadsList"></div>
+  <p class="note">Files are saved with the other downloads in your system Downloads folder. Clearing the list does not delete files.</p>
+</div>
+<script>{{SHARED_JS}}</script>
+<script>
+(function () {
+  "use strict";
+  var icons = window.lemphIcons;
+  var esc = window.lemphEsc;
+  var ipc = window.lemphIpc;
+  var entries = [];
+  var listEl = document.getElementById("downloadsList");
+  var subtitle = document.getElementById("downloadsSubtitle");
+
+  function fmtBytes(bytes) {
+    var value = Number(bytes);
+    if (!isFinite(value) || value < 0) return "";
+    if (value < 1024) return value + " B";
+    var units = ["KB", "MB", "GB", "TB"];
+    var index = -1;
+    do { value /= 1024; index += 1; } while (value >= 1024 && index < units.length - 1);
+    return value.toFixed(value >= 10 ? 1 : 2) + " " + units[index];
+  }
+
+  function timeLabel(ts) {
+    var date = new Date(Number(ts) * 1000);
+    if (isNaN(date.getTime())) return "";
+    var seconds = Math.max(0, (Date.now() - date.getTime()) / 1000);
+    if (seconds < 60) return "just now";
+    if (seconds < 3600) return Math.floor(seconds / 60) + "m ago";
+    if (seconds < 86400) return Math.floor(seconds / 3600) + "h ago";
+    return date.toLocaleDateString("en-US", { month: "short", day: "numeric" });
+  }
+
+  function stateLabel(item) {
+    if (item.state === "in_progress") return "Downloading…";
+    if (item.state === "done") return "Done";
+    return "Failed";
+  }
+
+  function render() {
+    var active = entries.filter(function (item) { return item.state === "in_progress"; }).length;
+    subtitle.textContent = entries.length
+      ? entries.length + (entries.length === 1 ? " download" : " downloads") + (active ? " · " + active + " in progress" : "")
+      : "Files downloaded in Lemph Browser appear here.";
+    if (!entries.length) {
+      listEl.innerHTML = '<div class="empty"><strong>No downloads yet</strong>File downloads from pages you browse will show up here.</div>';
+      return;
+    }
+    listEl.innerHTML = entries.map(function (item) {
+      var host = "";
+      try { host = new URL(item.url).hostname.replace(/^www\./, ""); } catch (err) { host = item.url; }
+      var meta = [];
+      if (item.state === "done" && item.sizeBytes != null) meta.push(fmtBytes(item.sizeBytes));
+      if (item.startedAt) meta.push(timeLabel(item.finishedAt || item.startedAt));
+      if (item.path) meta.push(item.path);
+      var icon = item.state === "in_progress" ? '<span class="spinner"></span>' : icons.file;
+      var openBtn = item.state === "done"
+        ? '<button class="btn btn-small" type="button" data-open-id="' + esc(item.id) + '">Open</button>'
+        : "";
+      return '<div class="entry is-' + esc(item.state) + '">' +
+        '<span class="entry-icon">' + icon + "</span>" +
+        '<span class="entry-body"><div class="entry-title">' + esc(item.filename || "Download") + '</div>' +
+        '<div class="entry-meta">' + esc(meta.join(" · ")) + '</div><div class="entry-url">' + esc(host + " — " + item.url) + "</div></span>" +
+        '<span class="entry-state ' + esc(item.state) + '">' + esc(stateLabel(item)) + "</span>" +
+        '<span class="entry-actions">' + openBtn +
+        '<button class="icon-btn" type="button" title="Remove from list" aria-label="Remove from list" data-remove-id="' + esc(item.id) + '">' + icons.close + "</button>" +
+        "</span></div>";
+    }).join("");
+  }
+
+  window.lemphSetDownloads = function (next) {
+    entries = Array.isArray(next) ? next : [];
+    render();
+  };
+
+  listEl.addEventListener("click", function (event) {
+    var openBtn = event.target.closest("[data-open-id]");
+    if (openBtn) {
+      ipc({ cmd: "open_download", id: Number(openBtn.dataset.openId) });
+      return;
+    }
+    var removeBtn = event.target.closest("[data-remove-id]");
+    if (removeBtn) {
+      ipc({ cmd: "remove_download", id: Number(removeBtn.dataset.removeId) });
+    }
+  });
+
+  document.getElementById("openFolderBtn").addEventListener("click", function () {
+    ipc({ cmd: "open_downloads_folder" });
+  });
+  document.getElementById("clearDownloadsBtn").addEventListener("click", function () {
+    ipc({ cmd: "clear_downloads" });
+  });
+
+  ipc({ cmd: "get_downloads" });
+})();
+</script>
+</body>
+</html>

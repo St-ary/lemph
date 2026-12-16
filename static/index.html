@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lemph</title>
+  <meta name="description" content="Lemph is a fast search engine for the web: results, images, videos, news, weather, recipes, shopping, books, code, and more.">
+  <meta name="theme-color" content="#ffffff">
+  <meta property="og:title" content="Lemph">
+  <meta property="og:description" content="Search the web for results, images, videos, news, shopping, books, and code.">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="/static/favicon.svg?v={{VERSION}}" type="image/svg+xml">
+  <link rel="icon" type="image/png" sizes="32x32" href="/static/favicon-32.png?v={{VERSION}}">
+  <link rel="icon" type="image/png" sizes="16x16" href="/static/favicon-16.png?v={{VERSION}}">
+  <link rel="search" type="application/opensearchdescription+xml" title="Lemph" href="/opensearch.xml">
+  <script src="/static/theme.js?v={{VERSION}}"></script>
+  <link rel="stylesheet" href="/static/app.css?v={{VERSION}}">
+  <script src="/static/app.js?v={{VERSION}}" defer></script>
+</head>
+<body data-view="home">
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="topbar" id="siteHeader">
+    <div class="topbar-inner">
+      <a class="logo" href="/" data-link="home" aria-label="Lemph home">
+        <span class="logo-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32" fill="none"><circle cx="13.5" cy="13.5" r="8.6" stroke="currentColor" stroke-width="3.2"/><path d="M10.9 9.4v8.4h5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="m20 20 7.2 7.2" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/></svg>
+        </span>
+        <span class="logo-word">Lemph</span>
+      </a>
+
+      <form class="searchbox searchbox--header" id="headerSearchForm" role="search" autocomplete="off">
+        <label class="sr-only" for="headerSearchInput">Search Lemph</label>
+        <input id="headerSearchInput" name="q" type="search" placeholder="Search Lemph" maxlength="200" spellcheck="false" autocomplete="off" enterkeyhint="search">
+        <button class="search-clear" id="headerClear" type="button" aria-label="Clear search" hidden>
+          <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m5 5 10 10M15 5 5 15"/></svg>
+        </button>
+        <button class="search-submit" type="submit" aria-label="Search">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5.5 5.5"/></svg>
+        </button>
+        <div class="suggest-menu" id="headerSuggest" role="listbox" aria-label="Search suggestions" hidden></div>
+      </form>
+
+      <div class="topbar-actions">
+        <a class="top-link" href="/extensions">Extensions</a>
+        <a class="top-link" href="/downloads">Downloads</a>
+        <button class="icon-btn" id="themeToggle" type="button" aria-label="Switch color theme" title="Switch color theme">
+          <svg class="icon-sun" viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="3.2"/><path d="M10 2.4v1.5M10 16.1v1.5M2.4 10h1.5M16.1 10h1.5M4.6 4.6l1.1 1.1M14.3 14.3l1.1 1.1M15.4 4.6l-1.1 1.1M5.7 14.3l-1.1 1.1"/></svg>
+          <svg class="icon-moon" viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16.2 12.2A7 7 0 0 1 7.8 3.8a7 7 0 1 0 8.4 8.4Z"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- ───────────────────────── Home ───────────────────────── -->
+    <section class="view home-view" id="homeView" aria-label="Search">
+      <div class="home-main">
+        <div class="home-logo" aria-label="Lemph">
+          <span class="logo-mark logo-mark--big" aria-hidden="true">
+            <svg viewBox="0 0 32 32" fill="none"><circle cx="13.5" cy="13.5" r="8.6" stroke="currentColor" stroke-width="3.2"/><path d="M10.9 9.4v8.4h5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="m20 20 7.2 7.2" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/></svg>
+          </span>
+          <span class="logo-word logo-word--big">Lemph</span>
+        </div>
+        <p class="home-tagline">Search the web for results, images, videos, news, shopping, and more.</p>
+
+        <form class="searchbox searchbox--home" id="heroSearchForm" role="search" autocomplete="off">
+          <span class="searchbox-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5.5 5.5"/></svg>
+          </span>
+          <label class="sr-only" for="heroSearchInput">Search Lemph</label>
+          <input id="heroSearchInput" name="q" type="search" placeholder="Search" maxlength="200" spellcheck="false" autocomplete="off" enterkeyhint="search" autofocus>
+          <button class="search-clear" id="heroClear" type="button" aria-label="Clear search" hidden>
+            <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m5 5 10 10M15 5 5 15"/></svg>
+          </button>
+          <button class="search-submit" type="submit" aria-label="Search">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5.5 5.5"/></svg>
+          </button>
+          <div class="suggest-menu" id="heroSuggest" role="listbox" aria-label="Search suggestions" hidden></div>
+        </form>
+
+        <div class="home-buttons">
+          <button class="btn-classic" id="homeSearchBtn" type="button">Lemph Search</button>
+          <button class="btn-classic" id="feelingCuriousBtn" type="button">I’m Feeling Curious</button>
+        </div>
+
+        <div class="home-examples" id="exampleRow" aria-label="Example searches">
+          <span class="examples-label">Try</span>
+          <button type="button" class="text-link" data-example="weather London">weather London</button>
+          <button type="button" class="text-link" data-example="best laptop">best laptop</button>
+          <button type="button" class="text-link" data-example="15% of 80">15% of 80</button>
+          <button type="button" class="text-link" data-example="python tutorial">python tutorial</button>
+          <button type="button" class="text-link" data-example="amazon">amazon</button>
+          <button type="button" class="text-link" data-example="healthy recipes">healthy recipes</button>
+        </div>
+        <p class="home-note">No accounts. No ads. No tracking.</p>
+      </div>
+      <div class="restore-banner" id="restoreBanner" hidden role="status"></div>
+    </section>
+
+    <!-- ───────────────────────── Results ───────────────────────── -->
+    <section class="view results-view" id="resultsView" hidden aria-label="Search results">
+      <div class="tabs-bar" id="tabsBar">
+        <nav class="tabs" id="resultTabs" aria-label="Result types">
+          <button class="tab is-active" type="button" data-tab="all" aria-current="page">All</button>
+          <button class="tab" type="button" data-tab="images">
+            <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="2.5" width="12" height="11" rx="1.8"/><circle cx="5.6" cy="6" r="1.1"/><path d="m2.6 11.4 3.2-3 2.6 2.4 2.1-2 3.1 2.9"/></svg>
+            Images
+          </button>
+          <button class="tab" type="button" data-tab="videos">
+            <svg viewBox="0 0 16 16" width="13" height="13" fill="currentColor" aria-hidden="true"><path d="M5 3.3v9.4c0 .5.5.8 1 .5l7.2-4.7c.4-.3.4-.8 0-1.1L6 3.3c-.5-.3-1 0-1 .5Z"/></svg>
+            Videos
+          </button>
+        </nav>
+      </div>
+
+      <div class="results-layout">
+        <div class="results-main">
+          <h1 id="resultsTitle" class="browse-title" hidden></h1>
+          <div class="results-meta-row">
+            <p id="resultsMeta" class="results-meta" role="status" aria-live="polite"></p>
+            <div class="sort-control" id="sortControl">
+              <label for="sortSelect">Sort by</label>
+              <select id="sortSelect">
+                <option value="relevance">Relevance</option>
+                <option value="recent">Newest</option>
+              </select>
+            </div>
+          </div>
+          <div class="active-filter" id="activeFilter" hidden></div>
+          <div class="relaxed-note" id="relaxedNote" hidden></div>
+          <div class="did-you-mean" id="didYouMean" hidden role="status" aria-live="polite"></div>
+          <div class="search-error" id="searchError" hidden role="alert">
+            <p id="searchErrorText">Something went wrong while searching.</p>
+            <button type="button" class="btn-classic" id="retrySearchBtn">Try again</button>
+          </div>
+          <div class="results-skeleton" id="resultsSkeleton" hidden aria-hidden="true">
+            <div class="sk-entry"><span class="sk sk-title"></span><span class="sk sk-url"></span><span class="sk sk-line w-90"></span><span class="sk sk-line w-70"></span></div>
+            <div class="sk-entry"><span class="sk sk-title"></span><span class="sk sk-url"></span><span class="sk sk-line w-85"></span><span class="sk sk-line w-60"></span></div>
+            <div class="sk-entry"><span class="sk sk-title"></span><span class="sk sk-url"></span><span class="sk sk-line w-90"></span><span class="sk sk-line w-55"></span></div>
+          </div>
+          <div id="resultsList" class="results-list" aria-live="polite"></div>
+          <div id="relatedSearches" class="related-searches" hidden aria-label="Related searches"></div>
+          <nav id="pagination" class="pagination" aria-label="Result pages" hidden></nav>
+        </div>
+      </div>
+    </section>
+
+    <!-- ───────────────────────── Browser setup ───────────────────────── -->
+    <section class="view browser-view" id="browserView" hidden aria-labelledby="browserTitle">
+      <div class="about-wrap browser-wrap">
+        <h1 id="browserTitle">Use Lemph in your browser</h1>
+        <p class="about-lede">You can search with Lemph straight from your browser’s address bar by adding it as a search engine. Browsers do not let a website install itself automatically, so it takes one small setup step the first time.</p>
+
+        <h2>Search URL</h2>
+        <p>Use this address as the search URL. <code>%s</code> is replaced by your search terms.</p>
+        <div class="copy-field">
+          <code id="searchUrlTemplate">https://lemph.stary.lol/search?q=%s</code>
+          <button type="button" class="btn-classic" id="copySearchUrlBtn">Copy</button>
+        </div>
+        <p class="browser-note" id="copySearchUrlNote" role="status" aria-live="polite"></p>
+
+        <h2 id="firefox">Firefox</h2>
+        <ol class="browser-steps">
+          <li>Open <a href="/opensearch.xml">the Lemph OpenSearch page</a>, or visit Lemph and look for the search icon in the address bar.</li>
+          <li>Click <strong>Add Lemph</strong> to add it to your search engines.</li>
+          <li>To make it the default, open Firefox <strong>Settings → Search</strong> and choose <strong>Lemph</strong> under <strong>Default Search Engine</strong>.</li>
+        </ol>
+        <p class="browser-button-row"><a class="btn-classic browser-btn" href="/opensearch.xml">Add Lemph to Firefox</a></p>
+
+        <h2 id="chrome">Chrome, Brave, Edge, and Opera</h2>
+        <ol class="browser-steps">
+          <li>Open your browser’s search engine settings: in Chrome or Brave go to <code>chrome://settings/searchEngines</code>; in Edge open <strong>Settings → Privacy, search, and services → Address bar and search → Manage search engines</strong>; in Opera open <strong>Settings → Search</strong>.</li>
+          <li>Under <strong>Site search</strong> or <strong>Custom search engines</strong>, click <strong>Add</strong>.</li>
+          <li>Enter <strong>Lemph</strong> as the name, <code>lemph</code> as the shortcut, and paste the search URL above. Save it.</li>
+          <li>Open the menu next to <strong>Lemph</strong> and choose <strong>Make default</strong> to use it for every address-bar search, or type <code>lemph</code>, press <kbd>Space</kbd> or <kbd>Tab</kbd>, and type your query to search Lemph only when you want.</li>
+        </ol>
+
+        <h2 id="safari">Safari</h2>
+        <p>Safari does not allow adding a custom default search engine natively. To search Lemph from the address bar on a Mac, use Chrome, Firefox, Edge, or Brave, or a Safari extension that manages search engines. On iPhone and iPad you can still use the Share menu to add Lemph to your Home Screen for one-tap access.</p>
+
+        <h2>Search suggestions</h2>
+        <p>Browsers that support OpenSearch suggestions can show Lemph autocomplete titles while you type in the address bar. The browser talks directly to Lemph — no account or extension is needed.</p>
+
+        <h2>Lemph Browser</h2>
+        <p>Lemph Browser is a native desktop app for Linux and Windows, with an Android app as well. It has vertical tabs, private browsing with encrypted searches, related searches with spelling fixes, built-in SafeSearch, weather/calculator/unit cards, an encrypted password vault with login autofill, built-in ad and tracker blocking, in-app update checks, bookmarks, downloads, extensions, and settings, and uses Lemph Search by default. <a href="/downloads">Download Lemph Browser 1.4.1</a>.</p>
+
+        <div class="browser-download-card">
+          <div>
+            <strong>Lemph Browser 1.4.1</strong>
+            <span>Free apps for Windows, Linux, and Android.</span>
+          </div>
+          <a class="btn-classic" href="/downloads">View downloads</a>
+        </div>
+
+        <h2 id="extensions">Extensions</h2>
+        <p>Lemph Browser supports small local extensions that add buttons, styles, and tools to pages. The <a href="/extensions">extension store</a> lists checked bundles such as YouTube Focus, Reading Comfort, JSON Formatter, and Lemph Page Tools. Install them from the Extensions page in the browser, or download a bundle and load it from your local extensions folder.</p>
+
+        <p class="browser-back"><a href="/" data-link="home">Back to search</a></p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-left">
+        <a href="/" data-link="home">Lemph</a>
+        <a href="/extensions">Extensions</a>
+        <a href="/downloads">Downloads</a>
+        <a href="/browser" data-link="browser">Add to browser</a>
+        <button type="button" class="footer-link-btn" id="footerThemeBtn">Theme</button>
+      </div>
+      <span class="footer-right">Lemph 1.4.1</span>
+    </div>
+  </footer>
+
+  <dialog id="docDialog" class="doc-dialog" aria-labelledby="docTitle">
+    <div class="doc-dialog-inner">
+      <header class="doc-head">
+        <div class="doc-source" id="docSource"></div>
+        <button class="doc-close" id="docClose" type="button" aria-label="Close preview">
+          <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="m5 5 10 10M15 5 5 15"/></svg>
+        </button>
+      </header>
+      <div class="doc-body" id="docBody">
+        <div id="docLoading" class="doc-loading"><span class="spinner" aria-hidden="true"></span> Loading…</div>
+        <div id="docContent" hidden>
+          <div class="doc-video" id="docVideoWrap" hidden>
+            <iframe id="docVideo" title="YouTube video player" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
+          </div>
+          <p class="doc-video-help" id="docVideoHelp" hidden></p>
+          <div class="doc-image-wrap" id="docImageWrap" hidden>
+            <img id="docImage" alt="" referrerpolicy="no-referrer">
+          </div>
+          <h2 id="docTitle" class="doc-title"></h2>
+          <a id="docUrl" class="doc-url" target="_blank" rel="noopener noreferrer"></a>
+          <div id="docChips" class="doc-chips"></div>
+          <p id="docSummary" class="doc-summary"></p>
+          <div id="docActions" class="doc-actions"></div>
+          <div id="docCommentsWrap" class="doc-comments-wrap" hidden>
+            <div class="doc-text-label">Top comments</div>
+            <div id="docComments" class="doc-comments"></div>
+          </div>
+          <div id="docTags" class="doc-tags"></div>
+          <div class="doc-text-wrap">
+            <div class="doc-text-label" id="docTextLabel">Page content</div>
+            <div id="docText" class="doc-text"></div>
+          </div>
+          <details id="docMetaWrap" class="doc-meta">
+            <summary>Metadata</summary>
+            <dl id="docMeta"></dl>
+          </details>
+        </div>
+        <div id="docError" class="doc-error" hidden></div>
+      </div>
+    </div>
+  </dialog>
+
+  <noscript>
+    <div class="noscript-note">Lemph needs JavaScript to search. You can also query the API directly: <code>/api/search?q=python+tutorial</code>.</div>
+  </noscript>
+</body>
+</html>

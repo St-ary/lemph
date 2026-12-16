@@ -1,0 +1,15 @@
+{
+  "name": "Lemph Page Tools",
+  "version": "1.1.0",
+  "description": "Adds a small Copy page title button to matching pages.",
+  "matches": [
+    "<all_urls>"
+  ],
+  "js": [
+    "content.js"
+  ],
+  "css": [
+    "content.css"
+  ],
+  "runAt": "document_end"
+}

@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<title>Bookmarks</title>
+<style>
+{{SHARED_CSS}}
+html, body { height: 100%; overflow-y: auto; }
+body { background: var(--bg); color: var(--text); }
+.wrap { max-width: 840px; margin: 0 auto; padding: 30px 28px 56px; }
+.page-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 18px; }
+.page-head h1 { margin: 0 0 4px; font-size: 26px; font-weight: 500; letter-spacing: -0.01em; }
+.page-head p { margin: 0; color: var(--muted); font-size: 13px; }
+.entry {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 13px 8px;
+  border-bottom: 1px solid var(--border);
+  cursor: default;
+}
+.entry:hover { background: var(--hover); border-radius: 7px; }
+.entry-icon {
+  width: 24px;
+  height: 24px;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--accent);
+}
+.entry-icon svg { width: 16px; height: 16px; }
+.entry-icon img { width: 18px; height: 18px; border-radius: 3px; display: block; object-fit: contain; }
+.entry-body { flex: 1; min-width: 0; }
+.entry-title { color: var(--text); font-size: 13.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.entry-url { color: var(--muted); font-size: 11.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.entry-remove {
+  width: 30px; height: 30px; flex: none; display: flex; align-items: center; justify-content: center;
+  padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--muted);
+}
+.entry-remove:hover { background: var(--chrome-2); color: var(--danger); }
+.entry-remove svg { width: 15px; height: 15px; }
+.entry-date { flex: none; color: var(--faint); font-size: 11px; margin-left: 8px; }
+.empty {
+  padding: 42px 12px; border: 1px dashed var(--border-2); border-radius: 10px;
+  color: var(--muted); text-align: center; font-size: 13px;
+}
+.empty strong { display: block; margin-bottom: 4px; color: var(--text-2); font-size: 14px; font-weight: 600; }
+@media (max-width: 600px) { .wrap { padding: 20px 16px 48px; } .entry-date { margin-left: 4px; } }
+@media (max-width: 350px) { .entry-date { display: none; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="page-head">
+    <div>
+      <h1>Bookmarks</h1>
+      <p id="bookmarksSubtitle">Pages you bookmark in Lemph Browser appear here.</p>
+    </div>
+  </div>
+  <div id="bookmarksList"></div>
+</div>
+<script>{{SHARED_JS}}</script>
+<script>
+(function () {
+  "use strict";
+  var icons = window.lemphIcons;
+  var esc = window.lemphEsc;
+  var ipc = window.lemphIpc;
+  var entries = [];
+  var listEl = document.getElementById("bookmarksList");
+  var subtitle = document.getElementById("bookmarksSubtitle");
+
+  function dateLabel(ts) {
+    var date = new Date(Number(ts) * 1000);
+    if (isNaN(date.getTime())) return "";
+    return date.toLocaleDateString("en-US", { month: "short", day: "numeric" });
+  }
+
+  function render() {
+    subtitle.textContent = entries.length
+      ? entries.length + (entries.length === 1 ? " bookmark" : " bookmarks") + " saved"
+      : "Pages you bookmark in Lemph Browser appear here.";
+    if (!entries.length) {
+      listEl.innerHTML = '<div class="empty"><strong>No bookmarks yet</strong>Open a page and click the star in the address bar to save it here.</div>';
+      return;
+    }
+    listEl.innerHTML = entries.map(function (entry) {
+      var host = "";
+      var origin = "";
+      try {
+        host = new URL(entry.url).hostname.replace(/^www\./, "");
+        origin = new URL(entry.url).origin;
+      } catch (err) {
+        host = entry.url;
+      }
+      var fav = origin ? origin + "/favicon.ico" : "";
+      return '<div class="entry" data-url="' + esc(entry.url) + '" title="' + esc(entry.url) + '">' +
+        '<span class="entry-icon">' + (fav ? '<img src="' + esc(fav) + '" alt="" draggable="false">' : icons.star) + "</span>" +
+        '<span class="entry-body"><div class="entry-title">' + esc(entry.title || host) + '</div><div class="entry-url">' + esc(entry.url) + "</div></span>" +
+        '<span class="entry-date">' + esc(dateLabel(entry.createdAt)) + "</span>" +
+        '<button class="entry-remove" type="button" title="Remove bookmark" aria-label="Remove bookmark" data-remove-url="' + esc(entry.url) + '">' + icons.starFilled + "</button>" +
+        "</div>";
+    }).join("");
+  }
+
+  window.lemphSetBookmarks = function (next) {
+    entries = Array.isArray(next) ? next : [];
+    render();
+  };
+
+  listEl.addEventListener("click", function (event) {
+    var remove = event.target.closest("[data-remove-url]");
+    if (remove) {
+      event.stopPropagation();
+      ipc({ cmd: "remove_bookmark", url: remove.dataset.removeUrl });
+      return;
+    }
+    var entry = event.target.closest(".entry");
+    if (entry) ipc({ cmd: "open_url", url: entry.dataset.url });
+  });
+
+  listEl.addEventListener("error", function (event) {
+    var img = event.target;
+    if (!img || img.tagName !== "IMG") return;
+    var holder = img.parentNode;
+    if (holder) holder.innerHTML = icons.star;
+  }, true);
+
+  ipc({ cmd: "get_bookmarks" });
+})();
+</script>
+</body>
+</html>

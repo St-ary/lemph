@@ -1,0 +1,492 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<title>Tabs — Lemph Browser</title>
+<style>
+{{SHARED_CSS}}
+html, body { height: 100%; overflow: hidden; }
+body {
+  background: var(--chrome);
+  display: flex;
+  flex-direction: column;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.sidebar {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  border-right: 1px solid var(--border);
+  background: var(--chrome);
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  height: 56px;
+  padding: 0 12px 0 14px;
+  flex: none;
+}
+.brand-logo {
+  width: 24px;
+  height: 24px;
+  color: var(--accent);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+}
+.brand-logo svg { width: 24px; height: 24px; }
+.brand-name {
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.035em;
+  line-height: 1;
+  color: var(--text);
+}
+.brand-sub {
+  margin-left: 2px;
+  padding: 2px 6px;
+  border: 1px solid var(--border-2);
+  border-radius: 999px;
+  color: var(--muted);
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  line-height: 1.2;
+  text-transform: uppercase;
+}
+.new-tab-btn {
+  flex: none;
+  margin: 2px 10px 10px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 11px;
+  border: 1px solid var(--border-2);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text-2);
+  font-size: 13px;
+  font-weight: 500;
+  transition: background 0.12s, border-color 0.12s, box-shadow 0.12s;
+}
+.new-tab-btn:hover {
+  background: var(--bg-soft);
+  border-color: var(--muted);
+}
+.new-tab-btn:active { box-shadow: none; }
+.new-tab-btn .icon {
+  width: 16px;
+  height: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--accent);
+}
+.new-tab-btn .icon svg { width: 15px; height: 15px; }
+.new-tab-btn .kbd {
+  margin-left: auto;
+  color: var(--faint);
+  font-size: 10.5px;
+  font-weight: 400;
+}
+.tabs-head {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 16px 6px;
+  color: var(--faint);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+.tab-count {
+  min-width: 18px;
+  padding: 1px 5px;
+  border-radius: 999px;
+  background: var(--chrome-2);
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-align: center;
+}
+.tab-list {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 0 8px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.tab {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  padding: 6px 6px 6px 9px;
+  border-radius: 8px;
+  color: var(--text-2);
+  cursor: default;
+}
+.tab:hover { background: var(--hover); }
+.tab.active { background: var(--active); color: var(--text); }
+.tab.is-dragging {
+  opacity: 0.72;
+  background: var(--active);
+  box-shadow: var(--shadow);
+  outline: 1px solid var(--accent);
+  cursor: grabbing;
+}
+body.is-reordering, body.is-reordering * { cursor: grabbing !important; }
+.tab.active::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 8px;
+  bottom: 8px;
+  width: 3px;
+  border-radius: 0 3px 3px 0;
+  background: var(--accent);
+}
+.tab-fav {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--muted);
+}
+.tab.active .tab-fav { color: var(--accent); }
+.tab-fav svg { width: 15px; height: 15px; }
+.tab-fav img {
+  width: 16px;
+  height: 16px;
+  border-radius: 3px;
+  display: block;
+  object-fit: contain;
+}
+.tab-title {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13px;
+  font-weight: 500;
+}
+.tab.active .tab-title { font-weight: 600; }
+.tab-spinner {
+  width: 12px;
+  height: 12px;
+  flex: none;
+  border: 1.7px solid var(--border-2);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: lemph-spin 0.8s linear infinite;
+}
+@keyframes lemph-spin { to { transform: rotate(360deg); } }
+.tab-close {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--muted);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  transition: opacity 0.12s, background 0.12s;
+}
+.tab-close svg { width: 12px; height: 12px; }
+.tab:hover .tab-close, .tab.active .tab-close { opacity: 1; }
+.tab-close:hover { background: var(--hover); color: var(--text); }
+.sidebar-foot {
+  flex: none;
+  border-top: 1px solid var(--border);
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.foot-btn {
+  width: 100%;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 0 9px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--text-2);
+  font-size: 12.5px;
+  text-align: left;
+}
+.foot-btn:hover { background: var(--hover); color: var(--text); }
+.foot-btn .icon {
+  width: 15px;
+  height: 15px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--muted);
+}
+.foot-btn .icon svg { width: 15px; height: 15px; }
+.foot-btn:hover .icon { color: var(--text-2); }
+.foot-badge {
+  margin-left: auto;
+  min-width: 17px;
+  padding: 1px 5px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: #ffffff;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1.35;
+  text-align: center;
+}
+html[data-theme="dark"] .foot-badge { color: #202124; }
+.foot-note {
+  padding: 5px 9px 2px;
+  color: var(--faint);
+  font-size: 10.5px;
+}
+.empty-tabs {
+  padding: 14px 10px;
+  color: var(--faint);
+  font-size: 12px;
+  text-align: center;
+}
+</style>
+</head>
+<body>
+<aside class="sidebar">
+  <div class="brand">
+    <span class="brand-logo" id="brandLogo"></span>
+    <span class="brand-name">Lemph</span>
+    <span class="brand-sub">Browser</span>
+  </div>
+  <button class="new-tab-btn" id="newTabBtn" type="button" title="Open a new tab (Ctrl+T)">
+    <span class="icon" id="newTabIcon"></span>
+    <span>New Tab</span>
+    <span class="kbd">Ctrl+T</span>
+  </button>
+  <div class="tabs-head"><span>Tabs</span><span class="tab-count" id="tabCount">0</span></div>
+  <div class="tab-list" id="tabList" role="tablist" aria-label="Open tabs"></div>
+  <div class="sidebar-foot">
+    <button class="foot-btn" id="historyBtn" type="button" title="Browsing history">
+      <span class="icon" id="historyIcon"></span><span>History</span>
+    </button>
+    <button class="foot-btn" id="bookmarksBtn" type="button" title="Bookmarks">
+      <span class="icon" id="bookmarksIcon"></span><span>Bookmarks</span>
+    </button>
+    <button class="foot-btn" id="downloadsBtn" type="button" title="Downloads">
+      <span class="icon" id="downloadsIcon"></span><span>Downloads</span><span class="foot-badge" id="downloadBadge" hidden>0</span>
+    </button>
+    <button class="foot-btn" id="extensionsBtn" type="button" title="Extensions">
+      <span class="icon" id="extensionsIcon"></span><span>Extensions</span>
+    </button>
+    <button class="foot-btn" id="passwordsBtn" type="button" title="Saved passwords">
+      <span class="icon" id="passwordsIcon"></span><span>Passwords</span>
+    </button>
+    <button class="foot-btn" id="settingsBtn" type="button" title="Browser settings">
+      <span class="icon" id="settingsIcon"></span><span>Settings</span>
+    </button>
+    <div class="foot-note">Built around Lemph Search</div>
+  </div>
+</aside>
+<script>{{SHARED_JS}}</script>
+<script>
+(function () {
+  "use strict";
+  var icons = window.lemphIcons;
+  var esc = window.lemphEsc;
+  var ipc = window.lemphIpc;
+  var tabList = document.getElementById("tabList");
+  var tabCount = document.getElementById("tabCount");
+  var downloadBadge = document.getElementById("downloadBadge");
+  var state = { tabs: [], active: null, theme: "system" };
+  var dragState = null;
+
+  document.getElementById("brandLogo").innerHTML = icons.lemph;
+  document.getElementById("newTabIcon").innerHTML = icons.plus;
+  document.getElementById("historyIcon").innerHTML = icons.clock;
+  document.getElementById("bookmarksIcon").innerHTML = icons.star;
+  document.getElementById("downloadsIcon").innerHTML = icons.download;
+  document.getElementById("extensionsIcon").innerHTML = icons.puzzle;
+  document.getElementById("passwordsIcon").innerHTML = icons.key;
+  document.getElementById("settingsIcon").innerHTML = icons.settings;
+
+  function faviconMarkup(tab) {
+    if (tab.loading) return '<span class="tab-fav"><span class="tab-spinner"></span></span>';
+    if (tab.internal === "newtab") return '<span class="tab-fav">' + icons.lemph + "</span>";
+    if (tab.internal === "settings") return '<span class="tab-fav">' + icons.settingsTab + "</span>";
+    if (tab.internal === "history") return '<span class="tab-fav">' + icons.clock + "</span>";
+    if (tab.internal === "bookmarks") return '<span class="tab-fav">' + icons.star + "</span>";
+    if (tab.internal === "downloads") return '<span class="tab-fav">' + icons.downloadTab + "</span>";
+    if (tab.internal === "extensions") return '<span class="tab-fav">' + icons.puzzle + "</span>";
+    if (tab.internal === "passwords") return '<span class="tab-fav">' + icons.key + "</span>";
+    var fav = tab.favicon || (tab.origin ? tab.origin + "/favicon.ico" : "");
+    if (fav && /^(https?:|data:)/i.test(fav)) {
+      return '<span class="tab-fav"><img src="' + esc(fav) + '" alt="" draggable="false"></span>';
+    }
+    return '<span class="tab-fav">' + icons.globe + "</span>";
+  }
+
+  function render() {
+    var tabs = state.tabs || [];
+    tabCount.textContent = String(tabs.length);
+    if (!tabs.length) {
+      tabList.innerHTML = '<div class="empty-tabs">No open tabs</div>';
+      return;
+    }
+    tabList.innerHTML = tabs.map(function (tab) {
+      var title = tab.title || "New Tab";
+      var tip = title + (tab.displayUrl ? "\n" + tab.displayUrl : "");
+      return '<div class="tab' + (tab.active ? " active" : "") + '" role="tab" aria-selected="' + (tab.active ? "true" : "false") + '" data-id="' + esc(tab.id) + '" title="' + esc(tip) + '">' +
+        faviconMarkup(tab) +
+        '<span class="tab-title">' + esc(title) + "</span>" +
+        '<button class="tab-close" type="button" aria-label="Close tab" title="Close tab" data-close="' + esc(tab.id) + '">' + icons.close + "</button>" +
+        "</div>";
+    }).join("");
+  }
+
+  window.lemphUpdate = function (next) {
+    if (!next) return;
+    state = next;
+    if (next.theme) window.lemphSetTheme(next.theme);
+    var activeDownloads = Number(next.downloadsActive) || 0;
+    if (downloadBadge) {
+      downloadBadge.hidden = activeDownloads <= 0;
+      downloadBadge.textContent = String(activeDownloads);
+    }
+    if (dragState && dragState.moved) return;
+    render();
+  };
+
+  document.getElementById("newTabBtn").addEventListener("click", function () {
+    ipc({ cmd: "new_tab" });
+  });
+  document.getElementById("historyBtn").addEventListener("click", function () {
+    ipc({ cmd: "open_internal", page: "history" });
+  });
+  document.getElementById("bookmarksBtn").addEventListener("click", function () {
+    ipc({ cmd: "open_internal", page: "bookmarks" });
+  });
+  document.getElementById("downloadsBtn").addEventListener("click", function () {
+    ipc({ cmd: "open_internal", page: "downloads" });
+  });
+  document.getElementById("extensionsBtn").addEventListener("click", function () {
+    ipc({ cmd: "open_internal", page: "extensions" });
+  });
+  document.getElementById("passwordsBtn").addEventListener("click", function () {
+    ipc({ cmd: "open_internal", page: "passwords" });
+  });
+  document.getElementById("settingsBtn").addEventListener("click", function () {
+    ipc({ cmd: "open_internal", page: "settings" });
+  });
+
+  tabList.addEventListener("click", function (event) {
+    var closeBtn = event.target.closest("[data-close]");
+    if (closeBtn) {
+      event.stopPropagation();
+      ipc({ cmd: "close_tab", id: Number(closeBtn.dataset.close) });
+    }
+  });
+
+  tabList.addEventListener("auxclick", function (event) {
+    if (event.button !== 1) return;
+    var row = event.target.closest(".tab");
+    if (row) {
+      event.preventDefault();
+      ipc({ cmd: "close_tab", id: Number(row.dataset.id) });
+    }
+  });
+
+  tabList.addEventListener("mousedown", function (event) {
+    if (event.button !== 0) return;
+    if (event.target.closest("[data-close]")) return;
+    var row = event.target.closest(".tab");
+    if (!row) return;
+    dragState = {
+      row: row,
+      id: Number(row.dataset.id),
+      startX: event.clientX,
+      startY: event.clientY,
+      moved: false
+    };
+  });
+
+  window.addEventListener("mousemove", function (event) {
+    if (!dragState) return;
+    var dx = Math.abs(event.clientX - dragState.startX);
+    var dy = Math.abs(event.clientY - dragState.startY);
+    if (!dragState.moved && Math.max(dx, dy) < 5) return;
+    if (!dragState.moved) {
+      dragState.moved = true;
+      dragState.row.classList.add("is-dragging");
+      document.body.classList.add("is-reordering");
+    }
+    event.preventDefault();
+    var siblings = Array.prototype.slice.call(tabList.querySelectorAll(".tab:not(.is-dragging)"));
+    var target = null;
+    for (var i = 0; i < siblings.length; i++) {
+      var rect = siblings[i].getBoundingClientRect();
+      if (event.clientY < rect.top + rect.height / 2) {
+        target = siblings[i];
+        break;
+      }
+    }
+    if (target) {
+      if (dragState.row.nextSibling !== target) tabList.insertBefore(dragState.row, target);
+    } else if (tabList.lastElementChild !== dragState.row) {
+      tabList.appendChild(dragState.row);
+    }
+  });
+
+  window.addEventListener("mouseup", function (event) {
+    if (!dragState) return;
+    var finished = dragState;
+    dragState = null;
+    finished.row.classList.remove("is-dragging");
+    document.body.classList.remove("is-reordering");
+    if (finished.moved) {
+      var order = Array.prototype.slice.call(tabList.querySelectorAll(".tab")).map(function (row) {
+        return Number(row.dataset.id);
+      });
+      if (state.tabs && state.tabs.length) {
+        var byId = {};
+        state.tabs.forEach(function (tab) { byId[tab.id] = tab; });
+        state.tabs = order.map(function (id) { return byId[id]; }).filter(Boolean);
+      }
+      ipc({ cmd: "reorder_tabs", order: order });
+    } else if (event.button === 0) {
+      ipc({ cmd: "select_tab", id: finished.id });
+    }
+  });
+
+  // Fall back to a globe when a site favicon fails to load.
+  tabList.addEventListener("error", function (event) {
+    var img = event.target;
+    if (!img || img.tagName !== "IMG") return;
+    var holder = img.parentNode;
+    if (holder) holder.innerHTML = icons.globe;
+  }, true);
+
+  ipc({ cmd: "chrome_ready", surface: "sidebar" });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,9 @@
+{
+  "author": "Lemph",
+  "category": "Video",
+  "permissions": [
+    "Read and change YouTube pages",
+    "Store a local on/off preference"
+  ],
+  "updatedAt": "2026-12-15"
+}
