@@ -23,7 +23,7 @@ from typing import Any
 
 from . import __version__, privsearch, util
 from .config import STATIC_DIR, Settings
-from .connectors import CATEGORY_ORDER, DEFAULT_SOURCE_ORDER, SOURCES, source_meta
+from .connectors import CATEGORY_ORDER, DEFAULT_SOURCE_ORDER, SOURCES, VIDEO_SOURCE_SLUGS, source_meta
 from .extstore import ExtensionStore
 from .index import SearchIndex, is_nsfw_query
 from .official import find_official
@@ -49,7 +49,7 @@ EXAMPLES = [
 # Result-type tabs, mapped to source groups on the server.
 TAB_SOURCES: dict[str, list[str] | None] = {
     "all": None,
-    "videos": ["youtube"],
+    "videos": list(VIDEO_SOURCE_SLUGS),
     "images": None,
 }
 

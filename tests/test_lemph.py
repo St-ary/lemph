@@ -1295,6 +1295,62 @@ class ApiTests(unittest.TestCase):
                 conn.execute("DELETE FROM docs WHERE source='redditplus'")
                 conn.execute("DELETE FROM sources WHERE slug='redditplus'")
 
+    def test_adult_video_sources_are_safe_and_filtered(self):
+        from lemph.connectors import _nsfw
+
+        self.assertTrue(is_nsfw_query("pornhub"))
+        self.assertTrue(is_nsfw_query("redtube"))
+        self.assertTrue(is_nsfw_query("xvideos"))
+        self.assertFalse(is_nsfw_query("youtube"))
+        self.assertIsNone(
+            _nsfw.video_record(
+                "pornhub", "bad1", "Step sister forced video", "https://example.test/v/bad1",
+                site="Pornhub", thumbnail="https://example.test/bad.jpg",
+            )
+        )
+        record = _nsfw.video_record(
+            "pornhub", "v1", "Couples massage session", "https://example.test/v/v1",
+            site="Pornhub", query="couples", author="Creator", views=1234,
+            duration="12:34", thumbnail="https://example.test/thumb.jpg",
+            tags=["Couples", "Massage"],
+        )
+        self.assertIsNotNone(record)
+        self.assertTrue(record["meta"]["nsfw"])
+        self.assertEqual(record["meta"]["duration"], "12:34")
+        manifest = {
+            **{k: v for k, v in source_meta("pornhub").items() if k != "slug"},
+            "source": "pornhub", "recordCount": 1, "bytes": 100,
+            "crawledAt": "2026-12-17T00:00:00Z", "sha256": "abc", "partial": False, "errors": [],
+        }
+        self.app.index.update_source(manifest, [record])
+        try:
+            safe = json.loads(self.get("/api/search?q=couples%20massage")[2])
+            self.assertEqual(safe["total"], 0)
+            explicit = json.loads(self.get("/api/search?q=couples%20massage%20nsfw")[2])
+            self.assertEqual(explicit["total"], 1)
+            self.assertEqual(explicit["results"][0]["source"], "pornhub")
+            self.assertEqual(explicit["results"][0]["video"]["thumbnail"], "https://example.test/thumb.jpg")
+            self.assertEqual(explicit["results"][0]["video"]["duration"], "12:34")
+            self.assertNotIn("nsfw", explicit["results"][0])
+            safe_videos = json.loads(self.get("/api/search?q=couples%20massage&tab=videos")[2])
+            self.assertEqual(safe_videos["total"], 0)
+            explicit_videos = json.loads(self.get("/api/search?q=couples%20massage%20nsfw&tab=videos")[2])
+            self.assertEqual(explicit_videos["total"], 1)
+            self.assertEqual(explicit_videos["results"][0]["source"], "pornhub")
+            safe_images = json.loads(self.get("/api/search?q=couples%20massage&tab=images")[2])
+            self.assertEqual(safe_images["total"], 0)
+            explicit_images = json.loads(self.get("/api/search?q=couples%20massage%20nsfw&tab=images")[2])
+            self.assertEqual(explicit_images["total"], 1)
+            self.assertIn("image", explicit_images["results"][0])
+            stats = json.loads(self.get("/api/stats")[2])
+            src = next(x for x in stats["sources"] if x["slug"] == "pornhub")
+            self.assertEqual(src["name"], "Pornhub")
+            self.assertNotIn("nsfw", src)
+        finally:
+            with self.app.index.connect(write=True) as conn:
+                conn.execute("DELETE FROM docs WHERE source='pornhub'")
+                conn.execute("DELETE FROM sources WHERE slug='pornhub'")
+
     def test_encrypted_private_search(self):
         from lemph import privsearch
 

@@ -14,6 +14,7 @@ from typing import Any, Iterator
 from collections import Counter, defaultdict
 
 from . import util
+from .connectors import NSFW_SOURCE_SLUGS, VIDEO_SOURCE_SLUGS
 from .normalize import validate_record
 from .official import OFFICIAL_SITES, find_official
 
@@ -23,8 +24,9 @@ MARK_CLOSE = "\x02"
 # Explicit adult-search terms used only server-side for query gating. Ordinary
 # queries stay filtered; adult results are returned only for explicit queries.
 NSFW_QUERY_TERMS = frozenset({
-    "nsfw", "porn", "pornography", "pornographic", "pornhub", "xvideos",
-    "xhamster", "xxx", "hentai", "rule34", "r34", "onlyfans", "nude", "nudes",
+    "nsfw", "porn", "pornography", "pornographic", "pornhub", "xvideos", "xnxx",
+    "xhamster", "redtube", "eporner", "redgifs", "tnaflix", "xozilla", "porn300",
+    "drtuber", "iceporn", "viptube", "pornhat", "xxx", "hentai", "rule34", "r34", "onlyfans", "nude", "nudes",
     "nudity", "naked", "erotic", "erotica", "sex", "sexy", "sexual", "adult",
     "milf", "bdsm", "fetish", "lewd", "boobs", "boob", "tits", "titty",
     "pussy", "dick", "cock", "cum", "orgasm", "masturbation", "escort",
@@ -614,7 +616,8 @@ class SearchIndex:
             meta = record.get("meta") or {}
             is_nsfw = 1 if (
                 bool(meta.get("nsfw"))
-                or slug in ("redditplus", "redditnsfw")
+                or slug in NSFW_SOURCE_SLUGS
+                or slug == "redditnsfw"
                 or any(str(t).lower() in ("nsfw", "18+") for t in tags)
             ) else 0
             rows.append((
@@ -827,6 +830,15 @@ class SearchIndex:
                     "pageFetched": bool(meta.get("pageFetched", False)),
                 }
                 image_url = image_url or video["thumbnail"]
+        elif row["source"] in VIDEO_SOURCE_SLUGS and image_url.startswith(("http://", "https://")):
+            video = {
+                "videoId": "",
+                "thumbnail": image_url,
+                "duration": meta.get("duration") or "",
+                "durationSeconds": int(meta.get("durationSeconds") or 0),
+                "playable": False,
+                "pageFetched": False,
+            }
         if image_url and (image_url.startswith("http://") or image_url.startswith("https://")):
             image = {"url": image_url, "title": row["title"], "sourceUrl": row["url"]}
         else:
@@ -1115,9 +1127,15 @@ class SearchIndex:
                 add_text(row["title"] or "", 1)
                 add_text(row["tags"] or "", 1)
                 add_text(row["source_name"] or "", 25)
-            for row in conn.execute("SELECT name, category FROM sources WHERE slug NOT IN ('redditplus', 'redditnsfw')"):
+            hidden_sources = tuple(sorted(NSFW_SOURCE_SLUGS | {"redditnsfw"}))
+            placeholders = ",".join("?" for _ in hidden_sources)
+            for row in conn.execute(
+                f"SELECT name, category FROM sources WHERE slug NOT IN ({placeholders})", hidden_sources
+            ):
                 add_text((row["name"] or "") + " " + (row["category"] or ""), 25)
         for entry in OFFICIAL_SITES:
+            if entry.get("source") in NSFW_SOURCE_SLUGS:
+                continue
             add_text(entry.get("key", ""), 80)
             add_text(entry.get("title", ""), 80)
             for alias in entry.get("aliases", []):

@@ -1143,27 +1143,30 @@
         "</article>";
     }
 
-    var isVideo = item.source === "youtube" && item.video && /^[A-Za-z0-9_-]{6,20}$/.test(String(item.video.videoId || ""));
+    var ytVideo = item.source === "youtube" && item.video && /^[A-Za-z0-9_-]{6,20}$/.test(String(item.video.videoId || ""));
+    var mediaVideo = !ytVideo && item.video && safeHttpUrl(item.video.thumbnail || "");
+    var isVideo = ytVideo || !!mediaVideo;
     var snippetHtml = '<p class="res-snippet">' + (item.snippetHtml || "") + "</p>";
     var metaLine = formatResultMeta(item, isVideo);
     var metaHtml = metaLine ? '<span class="res-meta-info">' + esc(metaLine) + "</span>" : "<span></span>";
-    var previewLabel = isVideo ? "Play" : "Read page";
+    var previewLabel = ytVideo ? "Play" : (mediaVideo ? "Preview" : "Read page");
     var previewIcon = isVideo ? UI.playSmall : UI.doc;
-    var externalLabel = isVideo ? "YouTube" : "Open";
+    var externalLabel = ytVideo ? "YouTube" : "Open";
     var actions = '<span class="res-actions">' +
-      '<button class="link-btn" type="button" data-preview="' + esc(item.id) + '" aria-label="' + (isVideo ? "Play " : "Read page: ") + esc(item.title) + '">' + previewIcon + "<span>" + previewLabel + "</span></button>" +
+      '<button class="link-btn" type="button" data-preview="' + esc(item.id) + '" aria-label="' + (ytVideo ? "Play " : (mediaVideo ? "Preview video: " : "Read page: ")) + esc(item.title) + '">' + previewIcon + "<span>" + previewLabel + "</span></button>" +
       "</span>";
     var foot = '<div class="res-foot">' + metaHtml + actions + "</div>";
 
     if (isVideo) {
-      var vid = String(item.video.videoId);
-      var thumb = "https://i.ytimg.com/vi/" + encodeURIComponent(vid) + "/hqdefault.jpg";
+      var thumb = ytVideo
+        ? "https://i.ytimg.com/vi/" + encodeURIComponent(String(item.video.videoId)) + "/hqdefault.jpg"
+        : safeHttpUrl(item.video.thumbnail || "");
       var dur = item.video.duration ? '<span class="video-duration">' + esc(item.video.duration) + "</span>" : "";
       return '<article class="res res--video" data-id="' + esc(item.id) + '">' +
         titleHtml +
         '<div class="video-body">' +
-        '<button class="video-thumb" type="button" data-preview="' + esc(item.id) + '" aria-label="Play video: ' + esc(item.title) + '">' +
-        '<img src="' + esc(thumb) + '" alt="" loading="lazy" width="168" height="94" referrerpolicy="no-referrer">' +
+        '<button class="video-thumb" type="button" data-preview="' + esc(item.id) + '" aria-label="' + (ytVideo ? "Play video: " : "Preview video: ") + esc(item.title) + '">' +
+        (thumb ? '<img src="' + esc(thumb) + '" alt="" loading="lazy" width="168" height="94" referrerpolicy="no-referrer">' : "") +
         '<span class="video-play" aria-hidden="true">' + UI.playBig + "</span>" + dur + "</button>" +
         '<div class="video-info">' + urlHtml + snippetHtml + foot + "</div>" +
         "</div></article>";
