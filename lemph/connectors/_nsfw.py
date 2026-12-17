@@ -46,6 +46,24 @@ def is_safe(*values: object) -> bool:
     return bool(text.strip()) and not _BLOCKED_RE.search(text)
 
 
+def slug_title(slug: object) -> str:
+    raw = html.unescape(str(slug or "")).strip("/")
+    words = [part for part in re.split(r"[-_]+", raw) if part]
+    return " ".join(word[:1].upper() + word[1:] for word in words)[:240]
+
+
+def parse_iso_duration(value: object) -> int:
+    raw = str(value or "").strip().upper()
+    if not raw.startswith("P"):
+        return 0
+    match = re.fullmatch(r"P(?:(\d+)D)?(?:T(?:(\d+)H)?(?:(\d+)M)?(?:(\d+(?:\.\d+)?)S)?)?", raw)
+    if not match:
+        return 0
+    days, hours, minutes, seconds = match.groups()
+    total = int(days or 0) * 86400 + int(hours or 0) * 3600 + int(minutes or 0) * 60
+    return total + int(float(seconds or 0))
+
+
 def clean_title(value: object) -> str:
     return util.clean_plain(html.unescape(str(value or "")), max_chars=260, unescape=False)
 

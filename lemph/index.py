@@ -26,7 +26,8 @@ MARK_CLOSE = "\x02"
 NSFW_QUERY_TERMS = frozenset({
     "nsfw", "porn", "pornography", "pornographic", "pornhub", "xvideos", "xnxx",
     "xhamster", "redtube", "eporner", "redgifs", "tnaflix", "xozilla", "porn300",
-    "drtuber", "iceporn", "viptube", "pornhat", "xxx", "hentai", "rule34", "r34", "onlyfans", "nude", "nudes",
+    "drtuber", "iceporn", "viptube", "pornhat", "bellesa", "frolicme", "lustery",
+    "makelovenotporn", "brightdesire", "erikalust", "xxx", "hentai", "rule34", "r34", "onlyfans", "nude", "nudes",
     "nudity", "naked", "erotic", "erotica", "sex", "sexy", "sexual", "adult",
     "milf", "bdsm", "fetish", "lewd", "boobs", "boob", "tits", "titty",
     "pussy", "dick", "cock", "cum", "orgasm", "masturbation", "escort",

@@ -900,74 +900,34 @@ SOURCE_LIST: list[SourceInfo] = [
         'https://www.thedrive.com/', 'https://www.thedrive.com/', 'news', '#111827',
     ),
     SourceInfo(
-        'pornhub', 'Pornhub', 'Media',
-        'Video clips and channels from Pornhub.',
-        'https://www.pornhub.com/', 'https://www.pornhub.com/', 'play', '#F59E0B', True,
+        'bellesa', 'Bellesa', 'Media',
+        'Curated films and series from Bellesa.',
+        'https://www.bellesa.co/', 'https://www.bellesa.co/', 'play', '#E879F9', True,
     ),
     SourceInfo(
-        'xvideos', 'XVideos', 'Media',
-        'Video clips and channels from XVideos.',
-        'https://www.xvideos.com/', 'https://www.xvideos.com/', 'play', '#E11D48', True,
+        'frolicme', 'FrolicMe', 'Media',
+        'Curated cinematic films from FrolicMe.',
+        'https://www.frolicme.com/', 'https://www.frolicme.com/', 'play', '#F472B6', True,
     ),
     SourceInfo(
-        'xnxx', 'XNXX', 'Media',
-        'Video clips and channels from XNXX.',
-        'https://www.xnxx.com/', 'https://www.xnxx.com/', 'play', '#DC2626', True,
+        'lustery', 'Lustery', 'Media',
+        'Real-couple films from Lustery.',
+        'https://lustery.com/', 'https://lustery.com/', 'play', '#FB7185', True,
     ),
     SourceInfo(
-        'xhamster', 'xHamster', 'Media',
-        'Video clips and channels from xHamster.',
-        'https://xhamster.com/', 'https://xhamster.com/', 'play', '#F59E0B', True,
+        'makelovenotporn', 'MakeLoveNotPorn', 'Media',
+        'Curated real-world videos from MakeLoveNotPorn.',
+        'https://makelovenotporn.tv/', 'https://makelovenotporn.tv/', 'play', '#F97316', True,
     ),
     SourceInfo(
-        'redtube', 'RedTube', 'Media',
-        'Video clips and channels from RedTube.',
-        'https://www.redtube.com/', 'https://www.redtube.com/', 'play', '#EF4444', True,
+        'brightdesire', 'Bright Desire', 'Media',
+        'Curated films from Bright Desire.',
+        'https://brightdesire.com/', 'https://brightdesire.com/', 'play', '#A855F7', True,
     ),
     SourceInfo(
-        'eporner', 'EPORNER', 'Media',
-        'Video clips and channels from EPORNER.',
-        'https://www.eporner.com/', 'https://www.eporner.com/', 'play', '#22C55E', True,
-    ),
-    SourceInfo(
-        'redgifs', 'RedGifs', 'Media',
-        'Short video clips from RedGifs creators.',
-        'https://www.redgifs.com/', 'https://www.redgifs.com/', 'play', '#14B8A6', True,
-    ),
-    SourceInfo(
-        'tnaflix', 'TNAFlix', 'Media',
-        'Video clips and channels from TNAFlix.',
-        'https://www.tnaflix.com/', 'https://www.tnaflix.com/', 'play', '#3B82F6', True,
-    ),
-    SourceInfo(
-        'xozilla', 'Xozilla', 'Media',
-        'Video clips and channels from Xozilla.',
-        'https://www.xozilla.com/', 'https://www.xozilla.com/', 'play', '#F97316', True,
-    ),
-    SourceInfo(
-        'porn300', 'Porn300', 'Media',
-        'Video clips and channels from Porn300.',
-        'https://www.porn300.com/', 'https://www.porn300.com/', 'play', '#6366F1', True,
-    ),
-    SourceInfo(
-        'drtuber', 'DrTuber', 'Media',
-        'Video clips and channels from DrTuber.',
-        'https://www.drtuber.com/', 'https://www.drtuber.com/', 'play', '#0EA5E9', True,
-    ),
-    SourceInfo(
-        'iceporn', 'IcePorn', 'Media',
-        'Video clips and channels from IcePorn.',
-        'https://www.iceporn.com/', 'https://www.iceporn.com/', 'play', '#06B6D4', True,
-    ),
-    SourceInfo(
-        'viptube', 'VipTube', 'Media',
-        'Video clips and channels from VipTube.',
-        'https://www.viptube.com/', 'https://www.viptube.com/', 'play', '#8B5CF6', True,
-    ),
-    SourceInfo(
-        'pornhat', 'PornHat', 'Media',
-        'Video clips and channels from PornHat.',
-        'https://www.pornhat.com/', 'https://www.pornhat.com/', 'play', '#EC4899', True,
+        'erikalust', 'Erika Lust', 'Media',
+        'Curated indie films from Erika Lust.',
+        'https://erikalust.com/', 'https://erikalust.com/', 'play', '#EC4899', True,
     ),
     SourceInfo(
         'redditplus', 'Reddit Communities', 'Community',
@@ -979,8 +939,7 @@ SOURCES: dict[str, SourceInfo] = {info.slug: info for info in SOURCE_LIST}
 DEFAULT_SOURCE_ORDER: list[str] = [info.slug for info in SOURCE_LIST]
 NSFW_SOURCE_SLUGS: frozenset[str] = frozenset(info.slug for info in SOURCE_LIST if info.nsfw)
 VIDEO_SOURCE_SLUGS: tuple[str, ...] = (
-    "youtube", "pornhub", "xvideos", "xnxx", "xhamster", "redtube", "eporner",
-    "redgifs", "tnaflix", "xozilla", "porn300", "drtuber", "iceporn", "viptube", "pornhat",
+    "youtube", "bellesa", "frolicme", "lustery", "makelovenotporn", "brightdesire", "erikalust",
 )
 
 
