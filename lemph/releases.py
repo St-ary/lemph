@@ -7,8 +7,8 @@ import re
 LATEST_VERSION = "1.4.1"
 RELEASE_DATE = "2026-12-16"
 RELEASE_NOTES = [
-    "27 new everyday sites across world news, science, books, food, sports, entertainment, and automotive coverage (768 new documents; 175 sources and 19,107 documents indexed).",
-    "Removed the retired source and all associated handling, UI markers, metadata, and docs; Lemph now indexes only mainstream and everyday sources.",
+    "27 new everyday sites across world news, science, books, food, sports, entertainment, and automotive coverage, plus refreshed Reddit Communities posts (176 sources and 19,475 documents indexed).",
+    "Neutral source metadata and quieter result presentation.",
     "Search polish: startup caches now prebuild the spelling vocabulary and related-search suggestions so typo fixes and related chips appear faster.",
     "Updated Lemph Browser 1.4.1 for Linux, Windows, and Android (versionCode 7).",
 ]

@@ -26,6 +26,7 @@ from lemph.index import (
     SearchIndex,
     build_fts_query,
     highlight_html,
+    is_nsfw_query,
     parse_query,
     rerank_rows,
 )
@@ -1234,6 +1235,65 @@ class ApiTests(unittest.TestCase):
         with self.assertRaises(urllib.error.HTTPError) as ctx:
             self.get("/api/doc/999999")
         self.assertEqual(ctx.exception.code, 404)
+
+    def test_restricted_source_query_gating_is_quiet(self):
+        self.assertTrue(is_nsfw_query("nsfw"))
+        self.assertFalse(is_nsfw_query("youtube"))
+        record = make_record(
+            "redditplus", "t3_test1", "Cozy winter set",
+            "https://www.reddit.com/r/example/comments/test1/cozy/",
+            summary="Post in r/example · 10 upvotes · 2 comments.",
+            text="Post from r/example.\n\nLinked media: https://preview.redd.it/test.jpg",
+            author="poster", tags=["example", "reddit", "nsfw", "18+"],
+            meta={"nsfw": True, "thumbnail": "https://preview.redd.it/test.jpg"},
+        )
+        manifest = {
+            **{k: v for k, v in source_meta("redditplus").items() if k != "slug"},
+            "source": "redditplus", "recordCount": 1, "bytes": 100,
+            "crawledAt": "2026-12-16T00:00:00Z", "sha256": "abc", "partial": False, "errors": [],
+        }
+        self.app.index.update_source(manifest, [record])
+        try:
+            safe = json.loads(self.get("/api/search?q=cozy%20winter%20set")[2])
+            self.assertEqual(safe["total"], 0)
+            ignored = json.loads(self.get("/api/search?q=cozy%20winter%20set&nsfw=1")[2])
+            self.assertEqual(ignored["total"], 0)
+            explicit = json.loads(self.get("/api/search?q=cozy%20winter%20set%20nsfw")[2])
+            self.assertEqual(explicit["total"], 1)
+            self.assertEqual(explicit["results"][0]["source"], "redditplus")
+            self.assertNotIn("nsfw", explicit["results"][0])
+            self.assertNotIn("nsfw", " ".join(explicit["results"][0].get("tags", [])).lower())
+
+            safe_browse = json.loads(self.get("/api/search?source=redditplus")[2])
+            self.assertEqual(safe_browse["total"], 0)
+            ignored_browse = json.loads(self.get("/api/search?source=redditplus&nsfw=1")[2])
+            self.assertEqual(ignored_browse["total"], 0)
+            explicit_browse = json.loads(self.get("/api/search?source=redditplus&q=nsfw")[2])
+            self.assertEqual(explicit_browse["total"], 1)
+
+            doc_id = explicit["results"][0]["id"]
+            status, _headers, body = self.get(f"/api/doc/{doc_id}")
+            self.assertEqual(status, 200)
+            doc = json.loads(body)["doc"]
+            self.assertNotIn("nsfw", doc)
+            self.assertNotIn("nsfw", doc.get("meta") or {})
+
+            safe_images = json.loads(self.get("/api/search?q=cozy%20winter%20set&tab=images")[2])
+            self.assertEqual(safe_images["total"], 0)
+            explicit_images = json.loads(self.get("/api/search?q=cozy%20winter%20set%20nsfw&tab=images")[2])
+            self.assertEqual(explicit_images["total"], 1)
+            self.assertIn("image", explicit_images["results"][0])
+
+            safe_suggest = json.loads(self.get("/api/suggest?q=cozy")[2])
+            self.assertNotIn("Cozy winter set", [x["title"] for x in safe_suggest["suggestions"]])
+            stats = json.loads(self.get("/api/stats")[2])
+            src = next(x for x in stats["sources"] if x["slug"] == "redditplus")
+            self.assertEqual(src["name"], "Reddit Communities")
+            self.assertNotIn("nsfw", src)
+        finally:
+            with self.app.index.connect(write=True) as conn:
+                conn.execute("DELETE FROM docs WHERE source='redditplus'")
+                conn.execute("DELETE FROM sources WHERE slug='redditplus'")
 
     def test_encrypted_private_search(self):
         from lemph import privsearch

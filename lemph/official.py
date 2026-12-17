@@ -3449,6 +3449,21 @@ OFFICIAL_SITES: list[dict[str, Any]] = [
             ('Deals', 'https://www.thedrive.com/deals'),
         ],
     },
+
+    {
+        "key": 'redditplus',
+        "source": 'redditplus',
+        "title": 'Reddit Communities',
+        "url": 'https://www.reddit.com/',
+        "description": 'Additional community posts and discussions from Reddit.',
+        "aliases": ['redditplus', 'reddit communities', 'reddit nsfw', 'nsfw reddit', 'redditnsfw'],
+        "sitelinks": [
+            ('Popular', 'https://www.reddit.com/r/popular/'),
+            ('All', 'https://www.reddit.com/r/all/'),
+            ('Communities', 'https://www.reddit.com/communities/'),
+            ('Help', 'https://support.reddithelp.com/'),
+        ],
+    },
 ]
 
 def normalize_query(value: str) -> str:

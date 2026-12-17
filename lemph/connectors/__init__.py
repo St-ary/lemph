@@ -18,6 +18,7 @@ class SourceInfo:
     docs_url: str
     icon: str
     accent: str
+    nsfw: bool = False
 
 
 CATEGORY_ORDER = ["Knowledge", "AI", "Platforms", "Code", "Packages", "Community", "News", "Media", "Books", "Lifestyle", "Sports", "Games", "Shopping"]
@@ -897,6 +898,11 @@ SOURCE_LIST: list[SourceInfo] = [
         'thedrive', 'The Drive', 'News',
         'Automotive news, car reviews, features, culture, and buying advice from The Drive.',
         'https://www.thedrive.com/', 'https://www.thedrive.com/', 'news', '#111827',
+    ),
+    SourceInfo(
+        'redditplus', 'Reddit Communities', 'Community',
+        'Additional community posts from Reddit.',
+        'https://www.reddit.com/', 'https://www.reddit.com/', 'chat', '#E03D00', True,
     ),
 ]
 SOURCES: dict[str, SourceInfo] = {info.slug: info for info in SOURCE_LIST}

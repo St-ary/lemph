@@ -1011,9 +1011,6 @@
       } else {
         els.resultsMeta.textContent = "About " + fmtInt(total) + " result" + (total === 1 ? "" : "s") + " (" + secs + " seconds)";
       }
-      if (tab === "images") {
-        els.resultsMeta.textContent += " · SafeSearch on";
-      }
     }
 
     if (els.activeFilter) {

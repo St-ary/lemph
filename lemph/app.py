@@ -25,7 +25,7 @@ from . import __version__, privsearch, util
 from .config import STATIC_DIR, Settings
 from .connectors import CATEGORY_ORDER, DEFAULT_SOURCE_ORDER, SOURCES, source_meta
 from .extstore import ExtensionStore
-from .index import SearchIndex
+from .index import SearchIndex, is_nsfw_query
 from .official import find_official
 from .pipeline import restore_from_remote
 from .releases import update_payload
@@ -521,6 +521,7 @@ class LemphApp:
 
     def _search_core(self, q: str, source: str | None, tab: str, sort: str, page: int, limit: int) -> dict:
         tab_sources = TAB_SOURCES.get(tab)
+        include_nsfw = is_nsfw_query(q)
         image_only = tab == "images"
         source_names = {slug: info.name for slug, info in SOURCES.items()}
         official = find_official(q) if q and not image_only else None
@@ -528,11 +529,14 @@ class LemphApp:
             allowed = [source] if source else tab_sources
             if allowed is not None and official["source"] not in allowed:
                 official = None
+            src_info = SOURCES.get(official["source"]) if official else None
+            if official is not None and not include_nsfw and getattr(src_info, "nsfw", False):
+                official = None
 
         if official is None:
             data = self.index.search(
                 q, source=source, sources=tab_sources, tab=tab, sort=sort, page=page, limit=limit,
-                image_only=image_only,
+                image_only=image_only, include_nsfw=include_nsfw,
             )
             for result in data.get("results", []):
                 result["sourceName"] = source_names.get(result["source"], result["source"])
@@ -542,6 +546,7 @@ class LemphApp:
             organic_limit = limit - 1
             base = self.index.search(
                 q, source=source, sources=tab_sources, tab=tab, sort=sort, page=0, limit=max(1, organic_limit),
+                include_nsfw=include_nsfw,
             )
             organic_total = int(base.get("total") or 0)
             organic_results = base.get("results", [])[:organic_limit] if organic_limit > 0 else []
@@ -549,6 +554,7 @@ class LemphApp:
             offset = page * limit - 1
             base = self.index.search(
                 q, source=source, sources=tab_sources, tab=tab, sort=sort, page=page, limit=limit, offset=offset,
+                include_nsfw=include_nsfw,
             )
             organic_total = int(base.get("total") or 0)
             organic_results = base.get("results", [])[:limit]
@@ -613,6 +619,7 @@ class LemphApp:
         data["showingCorrected"] = showing_corrected
         data["relatedSearches"] = self.index.related_searches(
             related_q,
+            include_nsfw=is_nsfw_query(q_clean) or is_nsfw_query(related_q),
             official_entry=official_for_related,
             limit=8,
         )
@@ -649,7 +656,7 @@ class LemphApp:
 </OpenSearchDescription>
 """
 
-    def opensearch_suggestions(self, q: str) -> list:
+    def opensearch_suggestions(self, q: str, include_nsfw: bool = False) -> list:
         """OpenSearch Suggestions 1.1 payload: [query, titles, descriptions, urls]."""
         query_text = (q or "").strip()
         base = (self.settings.public_url or "https://lemph.stary.lol").rstrip("/")
@@ -660,7 +667,7 @@ class LemphApp:
         descriptions: list[str] = []
         urls: list[str] = []
         seen: set[str] = set()
-        for item in self.index.suggest(query_text, limit=7):
+        for item in self.index.suggest(query_text, limit=7, include_nsfw=include_nsfw):
             title = str(item.get("title") or "").strip()
             if not title or title in seen:
                 continue
@@ -1091,7 +1098,7 @@ class LemphHandler(BaseHTTPRequestHandler):
             if len(q) > 100:
                 self._json_error(400, "Suggestion query is too long.")
                 return
-            suggestions = app.index.suggest(q, limit=7)
+            suggestions = app.index.suggest(q, limit=7, include_nsfw=is_nsfw_query(q))
             source_names = {slug: info.name for slug, info in SOURCES.items()}
             for item in suggestions:
                 item["sourceName"] = source_names.get(item["source"], item["source"])
@@ -1102,7 +1109,7 @@ class LemphHandler(BaseHTTPRequestHandler):
             if len(q) > 100:
                 self._json_error(400, "Suggestion query is too long.")
                 return
-            payload = app.opensearch_suggestions(q)
+            payload = app.opensearch_suggestions(q, include_nsfw=is_nsfw_query(q))
             body = json.dumps(payload, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
             self._send(200, body, "application/x-suggestions+json; charset=utf-8", cache_control="public, max-age=60")
             return

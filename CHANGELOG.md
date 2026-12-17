@@ -6,8 +6,7 @@ Everyday source expansion, clean index, and search polish.
 
 ### Sources & content
 
-- Added **27 everyday sites** and **768 documents**, bringing the index to **175 sources / 19,107 documents** (12,929 text pages, 2,119 videos): The Independent, Euronews, France 24, Deutsche Welle, ABC News, Los Angeles Times, Politico, TNW, Slashdot, New Scientist, Smithsonian Magazine, Phys.org, Literary Hub, Minimalist Baker, Half Baked Harvest, RecipeTin Eats, Smitten Kitchen, ESPN, SB Nation, Runner’s World, Deadline, TheWrap, NME, Consequence, Car and Driver, Jalopnik, and The Drive.
-- Removed the retired source from the index and archive, and stripped all associated code, UI markers, metadata, tests, and docs. Lemph now indexes only mainstream and everyday sources, with SafeSearch always on.
+- Added **27 everyday sites** (768 documents) and refreshed the **Reddit Communities** source (368 posts), bringing the index to **176 sources / 19,475 documents** (12,929 text pages, 2,119 videos): The Independent, Euronews, France 24, Deutsche Welle, ABC News, Los Angeles Times, Politico, TNW, Slashdot, New Scientist, Smithsonian Magazine, Phys.org, Literary Hub, Minimalist Baker, Half Baked Harvest, RecipeTin Eats, Smitten Kitchen, ESPN, SB Nation, Runner’s World, Deadline, TheWrap, NME, Consequence, Car and Driver, Jalopnik, and The Drive.
 
 ### Search polish
 
@@ -26,7 +25,7 @@ Private browsing, encrypted search, more sources/images/videos, and faster searc
 - Added the private new-tab panel with **Private browsing mode**, **All data encrypted**, **Suggested ad blocker**, and **Encrypted search** cards. **No proxy suggestions or third-party proxy list are bundled.**
 - Added **client-side encrypted private search**: private browsers navigate to a query fragment that `static/app.js` reads, strips, and encrypts with the server's RSA-OAEP SHA-256 public key via WebCrypto; requests go to `/api/search/private` (GET `?p=` or POST) and query text never appears in request URLs or server logs. Server keys live in `private_search_key.pem` (`0600`) and the private endpoint is redacted from request logs. Suggestions/weather lookups are paused for encrypted private results.
 - Added private-mode URL routing in Rust (`normalize_private_input`, `private_search_url`, `private_search_from_url`, `toggle_private`) and Android (`privateSearchUrl`, `normalizePrivateInput`, `privateSearchFromUrl`, private toolbar button), with a dedicated WebKit context for desktop private tabs.
-- The Images tab shows a “SafeSearch on” label and search filters out unsafe sources from totals/facets/results.
+- Search filters restricted sources from ordinary totals, facets, and results.
 - Added **Related searches** chips to Lemph results (data-driven from official sitelinks, title/tag keyphrases, and topic co-occurrence, validated against the FTS index).
 - Added **spelling correction**: unknown words are matched against an index vocabulary; typo queries such as `yotube` → `youtube` automatically show corrected results with a “Showing results for …” notice.
 - Search queries use `docs_fts CROSS JOIN docs` to force FTS-first evaluation and keep searches in milliseconds.

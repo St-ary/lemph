@@ -20,6 +20,27 @@ from .official import OFFICIAL_SITES, find_official
 MARK_OPEN = "\x01"
 MARK_CLOSE = "\x02"
 
+# Explicit adult-search terms used only server-side for query gating. Ordinary
+# queries stay filtered; adult results are returned only for explicit queries.
+NSFW_QUERY_TERMS = frozenset({
+    "nsfw", "porn", "pornography", "pornographic", "pornhub", "xvideos",
+    "xhamster", "xxx", "hentai", "rule34", "r34", "onlyfans", "nude", "nudes",
+    "nudity", "naked", "erotic", "erotica", "sex", "sexy", "sexual", "adult",
+    "milf", "bdsm", "fetish", "lewd", "boobs", "boob", "tits", "titty",
+    "pussy", "dick", "cock", "cum", "orgasm", "masturbation", "escort",
+    "camgirl", "camsex", "nsfl", "thot", "slut", "gonewild",
+})
+
+
+def is_nsfw_query(q: str) -> bool:
+    """True only when the query itself explicitly asks for adult content."""
+    text = (q or "").strip().lower()
+    if not text:
+        return False
+    if re.search(r"18\s*\+|18\s*plus", text):
+        return True
+    return bool(set(re.findall(r"[a-z0-9]+", text)) & NSFW_QUERY_TERMS)
+
 # ── Spell correction + related-search helpers ──────────────────────────────
 _SPELL_WORD_RE = re.compile(r"[A-Za-z]+")
 _SPELL_CACHE_TTL = 600.0
@@ -193,6 +214,7 @@ CREATE TABLE IF NOT EXISTS docs (
     metrics_json TEXT NOT NULL DEFAULT '{}',
     meta_json TEXT NOT NULL DEFAULT '{}',
     crawled_at TEXT NOT NULL DEFAULT '',
+    nsfw INTEGER NOT NULL DEFAULT 0,
     UNIQUE(source, external_id)
 );
 
@@ -545,6 +567,9 @@ class SearchIndex:
             except sqlite3.DatabaseError:
                 pass
             conn.executescript(SCHEMA_SQL)
+            doc_cols = {r[1] for r in conn.execute("PRAGMA table_info(docs)").fetchall()}
+            if "nsfw" not in doc_cols:
+                conn.execute("ALTER TABLE docs ADD COLUMN nsfw INTEGER NOT NULL DEFAULT 0")
             row = conn.execute("SELECT value FROM meta WHERE key='schema_version'").fetchone()
             if row is None:
                 conn.execute("INSERT INTO meta(key, value) VALUES('schema_version', '1')")
@@ -585,9 +610,16 @@ class SearchIndex:
         for record in valid:
             tags = util.norm_tags(record.get("tags"), limit=12)
             fts_tags = " " + " ".join(tags) + " " if tags else ""
+            public_tags = [t for t in tags if str(t).lower() not in ("nsfw", "18+")]
             meta = record.get("meta") or {}
+            is_nsfw = 1 if (
+                bool(meta.get("nsfw"))
+                or slug in ("redditplus", "redditnsfw")
+                or any(str(t).lower() in ("nsfw", "18+") for t in tags)
+            ) else 0
             rows.append((
                 slug,
+                is_nsfw,
                 record["external_id"],
                 record.get("url", ""),
                 record["title"],
@@ -597,7 +629,7 @@ class SearchIndex:
                 record.get("published_at", ""),
                 record.get("updated_at", ""),
                 fts_tags,
-                json.dumps(tags, ensure_ascii=False),
+                json.dumps(public_tags, ensure_ascii=False),
                 json.dumps(record.get("metrics") or {}, ensure_ascii=False, separators=(",", ":")),
                 json.dumps(meta, ensure_ascii=False, separators=(",", ":")),
                 record.get("crawled_at", ""),
@@ -611,10 +643,10 @@ class SearchIndex:
             conn.executemany(
                 """
                 INSERT INTO docs(
-                    source, external_id, url, title, summary, text, author,
+                    source, nsfw, external_id, url, title, summary, text, author,
                     published_at, updated_at, tags, tags_json, metrics_json,
                     meta_json, crawled_at
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """,
                 rows,
             )
@@ -734,12 +766,15 @@ class SearchIndex:
         source: str | None,
         sources: list[str] | None = None,
         image_only: bool = False,
+        include_nsfw: bool = False,
     ) -> tuple[int, list[dict]]:
         base_where = "docs_fts MATCH ?"
         base_params: list[Any] = [fts_query]
         if sources:
             base_where += " AND d.source IN (" + ",".join("?" for _ in sources) + ")"
             base_params.extend(sources)
+        if not include_nsfw:
+            base_where += " AND d.nsfw = 0"
         if image_only:
             base_where += " AND " + _IMAGE_SQL
         count_where = base_where
@@ -827,6 +862,7 @@ class SearchIndex:
         limit: int = 10,
         offset: int | None = None,
         image_only: bool = False,
+        include_nsfw: bool = False,
     ) -> dict:
         started = time.perf_counter()
         q = (q or "").strip()
@@ -841,7 +877,7 @@ class SearchIndex:
 
         # No query: browse a source's curated order, or return an empty page.
         if not q:
-            browsed = self._browse(source, page=page, limit=limit, started=started)
+            browsed = self._browse(source, page=page, limit=limit, started=started, include_nsfw=include_nsfw)
             browsed["tab"] = "all"
             browsed["sources"] = []
             return browsed
@@ -869,7 +905,7 @@ class SearchIndex:
 
         def run(fts: str, candidate_limit: int, use_offset: bool) -> tuple[int, list[dict], list[sqlite3.Row]]:
             with self.connect() as conn:
-                total, facets = self._facet_query(conn, fts, source, sources, image_only=image_only)
+                total, facets = self._facet_query(conn, fts, source, sources, image_only=image_only, include_nsfw=include_nsfw)
                 if total == 0:
                     return 0, facets, []
                 where = "docs_fts MATCH ?"
@@ -880,6 +916,8 @@ class SearchIndex:
                 elif sources:
                     where += " AND d.source IN (" + ",".join("?" for _ in sources) + ")"
                     params.extend(sources)
+                if not include_nsfw:
+                    where += " AND d.nsfw = 0"
                 if image_only:
                     where += " AND " + _IMAGE_SQL
                 if sort == "recent":
@@ -957,7 +995,7 @@ class SearchIndex:
             "browse": False,
         }
 
-    def _browse(self, source: str | None, *, page: int, limit: int, started: float) -> dict:
+    def _browse(self, source: str | None, *, page: int, limit: int, started: float, include_nsfw: bool = False) -> dict:
         base = {
             "query": "", "source": source, "tab": "all", "sources": [], "sort": "curated",
             "page": page, "limit": limit,
@@ -967,14 +1005,15 @@ class SearchIndex:
         if not source:
             base["tookMs"] = round((time.perf_counter() - started) * 1000, 2)
             return base
+        nsfw_filter = "" if include_nsfw else " AND nsfw=0"
         with self.connect() as conn:
             facets_rows = conn.execute(
-                "SELECT source, COUNT(*) AS c FROM docs WHERE 1=1"
+                "SELECT source, COUNT(*) AS c FROM docs WHERE 1=1" + nsfw_filter +
                 " GROUP BY source ORDER BY c DESC, source ASC"
             ).fetchall()
             facets = [{"source": r["source"], "count": int(r["c"])} for r in facets_rows]
             total = int(conn.execute(
-                "SELECT COUNT(*) AS c FROM docs WHERE source=?", (source,)
+                "SELECT COUNT(*) AS c FROM docs WHERE source=?" + nsfw_filter, (source,)
             ).fetchone()["c"])
             total_pages = (total + limit - 1) // limit if total else 0
             if total_pages and page >= total_pages:
@@ -983,7 +1022,7 @@ class SearchIndex:
                 """
                 SELECT id, source, title, url, author, published_at, updated_at,
                        tags_json, metrics_json, meta_json, summary, text
-                FROM docs WHERE source=? ORDER BY id ASC LIMIT ? OFFSET ?
+                FROM docs WHERE source=?""" + nsfw_filter + """ ORDER BY id ASC LIMIT ? OFFSET ?
                 """,
                 (source, limit, page * limit),
             ).fetchall()
@@ -1012,6 +1051,8 @@ class SearchIndex:
             meta = json.loads(row["meta_json"] or "{}")
         except Exception:
             tags, metrics, meta = [], {}, {}
+        if isinstance(meta, dict):
+            meta.pop("nsfw", None)
         return {
             "id": int(row["id"]),
             "source": row["source"],
@@ -1029,19 +1070,20 @@ class SearchIndex:
             "crawledAt": row["crawled_at"],
         }
 
-    def suggest(self, q: str, limit: int = 7) -> list[dict]:
+    def suggest(self, q: str, limit: int = 7, include_nsfw: bool = False) -> list[dict]:
         q = (q or "").strip()
         if not q:
             return []
         escaped = q.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
         prefix = escaped + "%"
         contains = "%" + escaped + "%"
+        nsfw_filter = "" if include_nsfw else " AND nsfw = 0"
         with self.connect() as conn:
             rows = conn.execute(
                 """
                 SELECT title, source, MIN(id) AS sample_id
                 FROM docs
-                WHERE lower(title) LIKE lower(?) ESCAPE '\\'
+                WHERE lower(title) LIKE lower(?) ESCAPE '\\'""" + nsfw_filter + """
                 GROUP BY lower(title), source
                 ORDER BY CASE WHEN lower(title) LIKE lower(?) ESCAPE '\\' THEN 0 ELSE 1 END,
                          length(title) ASC
@@ -1068,12 +1110,12 @@ class SearchIndex:
         with self.connect() as conn:
             for row in conn.execute(
                 "SELECT d.title, d.tags, s.name AS source_name FROM docs d "
-                "LEFT JOIN sources s ON s.slug = d.source"
+                "LEFT JOIN sources s ON s.slug = d.source WHERE d.nsfw = 0"
             ):
                 add_text(row["title"] or "", 1)
                 add_text(row["tags"] or "", 1)
                 add_text(row["source_name"] or "", 25)
-            for row in conn.execute("SELECT name, category FROM sources"):
+            for row in conn.execute("SELECT name, category FROM sources WHERE slug NOT IN ('redditplus', 'redditnsfw')"):
                 add_text((row["name"] or "") + " " + (row["category"] or ""), 25)
         for entry in OFFICIAL_SITES:
             add_text(entry.get("key", ""), 80)
@@ -1145,6 +1187,7 @@ class SearchIndex:
         self,
         q: str,
         *,
+        include_nsfw: bool = False,
         official_entry: dict[str, Any] | None = None,
         limit: int = 8,
     ) -> list[str]:
@@ -1160,7 +1203,7 @@ class SearchIndex:
         qws = [w for w in _rel_words(base) if w not in _REL_STOP]
         if not qws or limit <= 0:
             return []
-        cache_key = (base.lower(), (official_entry or {}).get("key", ""))
+        cache_key = (base.lower(), bool(include_nsfw), (official_entry or {}).get("key", ""))
         rel_cache = getattr(self, "_related_cache", None)
         if rel_cache is None:
             rel_cache = self._related_cache = {}
@@ -1221,13 +1264,14 @@ class SearchIndex:
 
         fts_query = build_fts_query(base, "AND")
         rows: list[sqlite3.Row] = []
+        nsfw_filter = "" if include_nsfw else " AND d.nsfw = 0"
         with self.connect() as conn:
             if fts_query:
                 rows = conn.execute(
                     "SELECT d.title, d.tags_json, d.author, d.source, s.name AS source_name "
                     "FROM docs_fts CROSS JOIN docs d ON d.id = docs_fts.rowid "
                     "LEFT JOIN sources s ON s.slug = d.source "
-                    "WHERE docs_fts MATCH ? "
+                    f"WHERE docs_fts MATCH ?{nsfw_filter} "
                     "ORDER BY bm25(docs_fts, 10.0, 6.0, 1.0, 7.0) LIMIT 80",
                     (fts_query,),
                 ).fetchall()
@@ -1238,7 +1282,7 @@ class SearchIndex:
                         "SELECT d.title, d.tags_json, d.author, d.source, s.name AS source_name "
                         "FROM docs_fts CROSS JOIN docs d ON d.id = docs_fts.rowid "
                         "LEFT JOIN sources s ON s.slug = d.source "
-                        "WHERE docs_fts MATCH ? "
+                        f"WHERE docs_fts MATCH ?{nsfw_filter} "
                         "ORDER BY bm25(docs_fts, 10.0, 6.0, 1.0, 7.0) LIMIT 80",
                         (or_query,),
                     ).fetchall()
@@ -1469,7 +1513,7 @@ class SearchIndex:
             with self.connect() as conn:
                 row = conn.execute(
                     "SELECT COUNT(*) AS c FROM docs_fts CROSS JOIN docs d ON d.id = docs_fts.rowid "
-                    "WHERE docs_fts MATCH ?",
+                    f"WHERE docs_fts MATCH ?{nsfw_filter}",
                     (fq,),
                 ).fetchone()
             return int(row["c"] or 0)
