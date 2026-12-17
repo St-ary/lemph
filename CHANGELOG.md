@@ -7,7 +7,7 @@ Everyday source expansion, clean index, and search polish.
 ### Sources & content
 
 - Added **27 everyday sites** (768 documents) and refreshed the **Reddit Communities** source (368 posts), bringing the index to **176 sources / 19,475 documents** (12,929 text pages, 2,119 videos): The Independent, Euronews, France 24, Deutsche Welle, ABC News, Los Angeles Times, Politico, TNW, Slashdot, New Scientist, Smithsonian Magazine, Phys.org, Literary Hub, Minimalist Baker, Half Baked Harvest, RecipeTin Eats, Smitten Kitchen, ESPN, SB Nation, Runner’s World, Deadline, TheWrap, NME, Consequence, Car and Driver, Jalopnik, and The Drive.
-- Added **14 additional video sources** (622 clips), bringing the index to **190 sources / 20,097 documents** (12,983 text pages, 2,119 videos); ordinary searches remain filtered.
+- Added **14 additional video sources** (622 clips), bringing the index to **190 sources / 20,097 documents** (12,983 text pages, 2,741 videos); ordinary searches remain filtered.
 
 ### Search polish
 

@@ -741,7 +741,12 @@ class SearchIndex:
             last_crawled = conn.execute("SELECT MAX(crawled_at) AS t FROM sources").fetchone()["t"] or ""
             fts_rows = int(conn.execute("SELECT COUNT(*) AS c FROM docs_fts").fetchone()["c"])
             pages_with_text = int(conn.execute("SELECT COUNT(*) AS c FROM docs WHERE length(text) >= 200").fetchone()["c"])
-            video_docs = int(conn.execute("SELECT COUNT(*) AS c FROM docs WHERE source = 'youtube'").fetchone()["c"])
+            video_placeholders = ",".join("?" for _ in VIDEO_SOURCE_SLUGS)
+            video_docs = int(
+                conn.execute(
+                    f"SELECT COUNT(*) AS c FROM docs WHERE source IN ({video_placeholders})", VIDEO_SOURCE_SLUGS
+                ).fetchone()["c"]
+            )
             built_at = conn.execute("SELECT value FROM meta WHERE key='index_built_at'").fetchone()
             restored_at = conn.execute("SELECT value FROM meta WHERE key='restored_at'").fetchone()
         db_bytes = 0
